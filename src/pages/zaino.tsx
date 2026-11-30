@@ -29,15 +29,7 @@ import useIsBrowser from '@docusaurus/useIsBrowser';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faBoxArchive,
-  faCopy,
-  faEye,
-  faEyeSlash,
-  faRightFromBracket,
-  faTrashCan,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import QRCode from 'qrcode';
 
 import ZainoStato from '@site/src/components/ZainoStato';
@@ -158,7 +150,7 @@ function BloccoCodice({ codice }: { codice: string }): ReactNode {
           data-azione="copia-codice"
           onClick={() => copiaCosa('codice')}
         >
-          <FontAwesomeIcon icon={faCopy} aria-hidden="true" />
+          <InlineIcon icon="copy" aria-hidden="true" />
           Copia il codice
         </button>
         <button
@@ -167,7 +159,7 @@ function BloccoCodice({ codice }: { codice: string }): ReactNode {
           data-azione="copia-link"
           onClick={() => copiaCosa('link')}
         >
-          <FontAwesomeIcon icon={faCopy} aria-hidden="true" />
+          <InlineIcon icon="copy" aria-hidden="true" />
           Copia il link
         </button>
       </div>
@@ -239,7 +231,7 @@ function Crea({ onCreato }: { onCreato: (codice: string) => void }): ReactNode {
           onClick={clic}
           disabled={occupato}
         >
-          <FontAwesomeIcon icon={faBoxArchive} aria-hidden="true" />
+          <InlineIcon icon="box-archive" aria-hidden="true" />
           {occupato ? 'Creo lo zaino…' : 'Crea lo zaino'}
         </button>
       </div>
@@ -517,8 +509,8 @@ function Collegato({
               aria-expanded={mostra}
               onClick={() => setMostra((m) => !m)}
             >
-              <FontAwesomeIcon
-                icon={mostra ? faEyeSlash : faEye}
+              <InlineIcon
+                icon={mostra ? 'eye-slash' : 'eye'}
                 aria-hidden="true"
               />
               {mostra ? 'Nascondi il codice' : 'Mostra il codice'}
@@ -627,10 +619,7 @@ function Collegato({
                   data-azione="esci"
                   onClick={() => setConfermaCosa('esci')}
                 >
-                  <FontAwesomeIcon
-                    icon={faRightFromBracket}
-                    aria-hidden="true"
-                  />
+                  <InlineIcon icon="right-from-bracket" aria-hidden="true" />
                   Esci dallo zaino
                 </button>
               </div>
@@ -664,7 +653,7 @@ function Collegato({
                     onClick={faiCancella}
                     disabled={occupato}
                   >
-                    <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+                    <InlineIcon icon="trash-can" aria-hidden="true" />
                     Cancella lo zaino
                   </button>
                   <button
@@ -684,7 +673,7 @@ function Collegato({
                   data-azione="cancella-zaino"
                   onClick={() => setConfermaCosa('cancella')}
                 >
-                  <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+                  <InlineIcon icon="trash-can" aria-hidden="true" />
                   Cancella lo zaino
                 </button>
               </div>
@@ -784,7 +773,7 @@ export default function PaginaZaino(): ReactNode {
       </Head>
       <main className={styles.pagina}>
         <Heading as="h1" className={styles.titolo}>
-          <FontAwesomeIcon icon={faBoxArchive} className={styles.icona} />
+          <InlineIcon icon="box-archive" className={styles.icona} />
           Il tuo zaino
         </Heading>
         <p className={styles.intro}>

@@ -22,8 +22,7 @@ import {
   FloatingPortal,
   FloatingFocusManager,
 } from '@floating-ui/react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import Icon from '@site/src/components/Icon';
 import {
   RUNNER_DONE_EVENT,
@@ -267,7 +266,7 @@ export default function Spoiler({ children, block = false }: SpoilerProps) {
                   aria-label="Chiudi"
                   onClick={() => setPopoverOpen(false)}
                 >
-                  <FontAwesomeIcon icon={faXmark} />
+                  <InlineIcon icon="circle-xmark" />
                 </button>
                 <div className={styles.popoverHead}>
                   <span className={styles.popoverBadge}>

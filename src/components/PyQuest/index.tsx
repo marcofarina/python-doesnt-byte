@@ -19,9 +19,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import { usePluginData } from '@docusaurus/useGlobalData';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faStar } from '@fortawesome/free-solid-svg-icons';
-import { faStar as faStarOutline } from '@fortawesome/free-regular-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import clsx from 'clsx';
 import { Editor, type EditorHandle } from '@site/src/theme/PyRunner/Editor';
 import { Toolbar } from '@site/src/theme/PyRunner/Toolbar';
@@ -103,9 +101,9 @@ function Stars({ n }: { n: number }) {
       aria-label={n === 1 ? '1 stella su 3' : `${n} stelle su 3`}
     >
       {[1, 2, 3].map((i) => (
-        <FontAwesomeIcon
+        <InlineIcon
           key={i}
-          icon={i <= n ? faStar : faStarOutline}
+          icon={i <= n ? 'star' : 'star'}
           className={clsx(styles.star, i <= n && styles.starOn)}
         />
       ))}

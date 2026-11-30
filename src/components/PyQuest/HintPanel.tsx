@@ -7,8 +7,7 @@
  */
 
 import { useState } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLightbulb } from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import styles from './PyQuest.module.css';
 
 export interface HintPanelProps {
@@ -36,7 +35,7 @@ export default function HintPanel({ hints }: HintPanelProps) {
           className={styles.hintBtn}
           onClick={() => setRevealed((r) => r + 1)}
         >
-          <FontAwesomeIcon icon={faLightbulb} />
+          <InlineIcon icon="lightbulb" />
           <span>
             {revealed === 0 ? 'Suggerimento' : 'Un altro aiuto'} ({revealed + 1}
             /{hints.length})

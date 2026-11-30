@@ -1,6 +1,5 @@
 import clsx from 'clsx';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faDatabase } from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import pyStyles from '../PyRunner/styles.module.css';
 import { RunChip } from '../PyRunner/Output';
 import styles from './styles.module.css';
@@ -87,7 +86,7 @@ export function Output({
         )}
         {restoredNotice && (
           <div className={styles.restoredNotice}>
-            <FontAwesomeIcon icon={faDatabase} />
+            <InlineIcon icon="database" />
             Il database è stato ripristinato allo stato iniziale.
           </div>
         )}

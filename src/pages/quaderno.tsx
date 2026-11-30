@@ -28,13 +28,7 @@ import Link from '@docusaurus/Link';
 import { useAllDocsData } from '@docusaurus/plugin-content-docs/client';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faDownload,
-  faFileImport,
-  faHighlighter,
-  faTrashCan,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 
 import {
   useCurriculumPluginData,
@@ -290,7 +284,7 @@ function Strumenti({
           onClick={scarica}
           disabled={vive === 0}
         >
-          <FontAwesomeIcon icon={faDownload} aria-hidden="true" />
+          <InlineIcon icon="download" aria-hidden="true" />
           Scarica il quaderno
         </button>
         <button
@@ -299,7 +293,7 @@ function Strumenti({
           data-azione="importa"
           onClick={() => file.current?.click()}
         >
-          <FontAwesomeIcon icon={faFileImport} aria-hidden="true" />
+          <InlineIcon icon="file-import" aria-hidden="true" />
           Importa un quaderno
         </button>
         <input
@@ -320,7 +314,7 @@ function Strumenti({
             onClick={() => setConferma(true)}
             disabled={vive === 0}
           >
-            <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+            <InlineIcon icon="trash-can" aria-hidden="true" />
             Cancella le note da questo browser
           </button>
         )}
@@ -592,7 +586,7 @@ export default function PaginaQuaderno(): ReactNode {
       </Head>
       <main className={styles.pagina}>
         <Heading as="h1" className={styles.titolo}>
-          <FontAwesomeIcon icon={faHighlighter} className={styles.icona} />
+          <InlineIcon icon="highlighter" className={styles.icona} />
           Il tuo quaderno
         </Heading>
         <p className={styles.intro}>

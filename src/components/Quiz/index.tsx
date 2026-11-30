@@ -8,7 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { InlineIcon } from '@site/src/components/Icon';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
@@ -163,9 +163,9 @@ export default function Quiz({ children, bare = false, onSolved }: QuizProps) {
                 <span className={styles.markerWrap} aria-hidden="true">
                   <span className={styles.marker}>
                     {state === 'correct' || state === 'reveal' ? (
-                      <FontAwesomeIcon icon={['fas', 'check']} />
+                      <InlineIcon icon="circle-check" />
                     ) : state === 'wrong' ? (
-                      <FontAwesomeIcon icon={['fas', 'xmark']} />
+                      <InlineIcon icon="circle-xmark" />
                     ) : (
                       letter
                     )}
@@ -194,8 +194,8 @@ export default function Quiz({ children, bare = false, onSolved }: QuizProps) {
               : `Tentativi: ${picked.length}. Riprova.`}
           </span>
           <button type="button" onClick={reset} className={styles.reset}>
-            <FontAwesomeIcon
-              icon={['fas', 'arrow-rotate-left']}
+            <InlineIcon
+              icon="circle-arrow-rotate-left"
               className={styles.resetIcon}
             />
             Ricomincia
@@ -331,7 +331,7 @@ export function QuizDeck({ children }: { children?: ReactNode }) {
         {onSummary && (
           <div className={styles.summary}>
             <span className={styles.summaryIcon} aria-hidden="true">
-              <FontAwesomeIcon icon={['fas', 'trophy']} />
+              <InlineIcon icon="trophy" />
             </span>
             <div className={styles.summaryTitle}>Quiz completato!</div>
             <div className={styles.summaryScore}>
@@ -349,15 +349,15 @@ export function QuizDeck({ children }: { children?: ReactNode }) {
           disabled={!canGoPrev}
         >
           <span className={styles.navBtnLabel}>
-            <FontAwesomeIcon icon={['fas', 'arrow-left']} />
+            <InlineIcon icon="circle-arrow-left" />
             <span>Indietro</span>
           </span>
         </button>
 
         {onSummary || allSolved ? (
           <button type="button" className={styles.restart} onClick={restart}>
-            <FontAwesomeIcon
-              icon={['fas', 'arrow-rotate-left']}
+            <InlineIcon
+              icon="circle-arrow-rotate-left"
               className={styles.resetIcon}
             />
             Ricomincia
@@ -379,7 +379,7 @@ export function QuizDeck({ children }: { children?: ReactNode }) {
           )}
           <span className={styles.navBtnLabel}>
             <span>Avanti</span>
-            <FontAwesomeIcon icon={['fas', 'arrow-right']} />
+            <InlineIcon icon="circle-arrow-right" />
           </span>
         </button>
       </div>

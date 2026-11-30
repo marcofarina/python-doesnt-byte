@@ -11,8 +11,7 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { useLocation } from '@docusaurus/router';
 import clsx from 'clsx';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import { sql, SQLite } from '@codemirror/lang-sql';
 import { Editor, type EditorHandle } from '../PyRunner/Editor';
 import { Toolbar } from '../PyRunner/Toolbar';
@@ -361,8 +360,8 @@ function SQLRunnerInner(props: SQLRunnerProps) {
             onClick={handleToggleQuery}
             aria-expanded={queryShown}
           >
-            <FontAwesomeIcon
-              icon={queryShown ? faEyeSlash : faEye}
+            <InlineIcon
+              icon={queryShown ? 'eye-slash' : 'eye'}
               aria-hidden="true"
             />
             {queryShown ? 'Nascondi la query' : 'Mostra la query'}

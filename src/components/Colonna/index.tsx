@@ -35,14 +35,7 @@ import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import { useDoc } from '@docusaurus/plugin-content-docs/client';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faBoxArchive,
-  faChevronDown,
-  faDatabase,
-  faNoteSticky,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon, type IconName } from '@site/src/components/Icon';
 
 import { useMemoria } from '@site/src/lib/memoria';
 import { useAnnotazioniPagina } from '@site/src/lib/quaderno/archivio';
@@ -177,7 +170,7 @@ export function ColonnaRail({ colonna, toc }: ColonnaRailProps): ReactNode {
 
   const interruttore = (
     sezione: Sezione,
-    icona: typeof faBoxArchive,
+    icona: IconName,
     etichetta: string,
     conta: string,
     daVedere = 0,
@@ -197,11 +190,11 @@ export function ColonnaRail({ colonna, toc }: ColonnaRailProps): ReactNode {
       }
       onClick={() => apri(aperta === sezione ? null : sezione)}
     >
-      <FontAwesomeIcon icon={icona} className={styles.icona} />
+      <InlineIcon icon={icona} className={styles.icona} />
       <span className={styles.etichetta}>{etichetta}</span>
       <span className={styles.conta}>{conta}</span>
       <Pallino n={daVedere} />
-      <FontAwesomeIcon icon={faChevronDown} className={styles.freccia} />
+      <InlineIcon icon="circle-chevron-down" className={styles.freccia} />
     </button>
   );
 
@@ -220,7 +213,7 @@ export function ColonnaRail({ colonna, toc }: ColonnaRailProps): ReactNode {
           {archivio &&
             interruttore(
               'archivio',
-              faBoxArchive,
+              'box-archive',
               'Archivio',
               archivio.files.length === 1
                 ? '1 file'
@@ -229,7 +222,7 @@ export function ColonnaRail({ colonna, toc }: ColonnaRailProps): ReactNode {
           {database &&
             interruttore(
               'database',
-              faDatabase,
+              'database',
               'Database',
               database.datasetKey.split('/').pop() ?? '',
               database.daVedere,
@@ -237,7 +230,7 @@ export function ColonnaRail({ colonna, toc }: ColonnaRailProps): ReactNode {
           {note &&
             interruttore(
               'note',
-              faNoteSticky,
+              'note-sticky',
               'Note',
               note.quante > 0 ? String(note.quante) : '',
             )}
@@ -287,19 +280,19 @@ export function ColonnaRail({ colonna, toc }: ColonnaRailProps): ReactNode {
 
 const SEZIONI: Record<
   Sezione,
-  { icona: typeof faBoxArchive; nome: string; chiudi: string }
+  { icona: IconName; nome: string; chiudi: string }
 > = {
   archivio: {
-    icona: faBoxArchive,
+    icona: 'box-archive',
     nome: 'Archivio',
     chiudi: "Chiudi l'archivio",
   },
   database: {
-    icona: faDatabase,
+    icona: 'database',
     nome: 'Database',
     chiudi: 'Chiudi il database',
   },
-  note: { icona: faNoteSticky, nome: 'Note', chiudi: 'Chiudi le note' },
+  note: { icona: 'note-sticky', nome: 'Note', chiudi: 'Chiudi le note' },
 };
 
 export function ColonnaSheet({ colonna }: { colonna: Colonna }): ReactNode {
@@ -440,7 +433,7 @@ export function ColonnaSheet({ colonna }: { colonna: Colonna }): ReactNode {
         onClick={apriDaPulsante}
       >
         {sezioni.map((s) => (
-          <FontAwesomeIcon key={s} icon={SEZIONI[s].icona} />
+          <InlineIcon key={s} icon={SEZIONI[s].icona} />
         ))}
         {!soloIcone && nomePulsante}
         <Pallino n={daVedere} />
@@ -477,7 +470,7 @@ export function ColonnaSheet({ colonna }: { colonna: Colonna }): ReactNode {
                     className={clsx(styles.scheda, sel && styles.schedaAttiva)}
                     onClick={() => apri(s)}
                   >
-                    <FontAwesomeIcon icon={SEZIONI[s].icona} />
+                    <InlineIcon icon={SEZIONI[s].icona} />
                     {SEZIONI[s].nome}
                   </button>
                 );
@@ -485,7 +478,7 @@ export function ColonnaSheet({ colonna }: { colonna: Colonna }): ReactNode {
             </div>
           ) : (
             <span id={idTitolo} className={styles.titolo}>
-              <FontAwesomeIcon
+              <InlineIcon
                 icon={SEZIONI[sezioni[0]].icona}
                 className={styles.icona}
               />
@@ -502,7 +495,7 @@ export function ColonnaSheet({ colonna }: { colonna: Colonna }): ReactNode {
             }
             onClick={chiudi}
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <InlineIcon icon="circle-xmark" />
           </button>
         </div>
         <div className={styles.sheetCorpo}>

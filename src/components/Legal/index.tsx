@@ -100,7 +100,7 @@ export function LegalHeader({
         {title}
       </Heading>
       {children && (
-        <p
+        <div
           style={{
             fontFamily: T.body,
             fontSize: 18.5,
@@ -111,7 +111,7 @@ export function LegalHeader({
           }}
         >
           {children}
-        </p>
+        </div>
       )}
       {updated && (
         <div
@@ -285,7 +285,7 @@ export function CopyAttribution({ text }: { text: string }) {
           transition: 'color var(--dur-2) var(--ease-out)',
         }}
       >
-        <Icon name={copied ? 'check' : 'copy'} size={14} color={c} />
+        <Icon name={copied ? 'circle-check' : 'copy'} size={14} color={c} />
         {copied ? 'Copiato' : 'Copia'}
       </button>
     </div>

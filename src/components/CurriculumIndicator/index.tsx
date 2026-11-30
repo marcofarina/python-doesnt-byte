@@ -7,7 +7,7 @@
  */
 import React, { useMemo, type ReactNode } from 'react';
 import Link from '@docusaurus/Link';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { InlineIcon } from '@site/src/components/Icon';
 import {
   useCurriculum,
   useCurriculumPluginData,
@@ -38,11 +38,7 @@ export default function CurriculumIndicator(): ReactNode {
         title="Gestisci percorso"
         aria-label={`Percorso attivo${presetLabel ? `: ${presetLabel}` : ''} — gestisci`}
       >
-        <FontAwesomeIcon
-          icon={['fas', 'route']}
-          className={styles.icon}
-          aria-hidden="true"
-        />
+        <InlineIcon icon="route" className={styles.icon} aria-hidden="true" />
         {presetLabel ?? 'Percorso attivo'}
       </Link>
       <button
@@ -52,7 +48,7 @@ export default function CurriculumIndicator(): ReactNode {
         title="Rimuovi percorso"
         onClick={clear}
       >
-        <FontAwesomeIcon icon={['fas', 'xmark']} aria-hidden="true" />
+        <InlineIcon icon="circle-xmark" aria-hidden="true" />
       </button>
     </div>
   );

@@ -328,7 +328,7 @@ export function Solution({
         </span>
         {revealed && (
           <Icon
-            name="arrow-right"
+            name="circle-arrow-right"
             size={13}
             className={styles.solutionChevron}
             aria-hidden="true"

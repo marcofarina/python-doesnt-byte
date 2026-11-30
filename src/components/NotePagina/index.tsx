@@ -33,8 +33,7 @@ import React, {
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import Heading from '@theme/Heading';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faPen, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 
 import {
   aggiungi,
@@ -468,8 +467,8 @@ function Scheda({ voce, note, accanto }: SchedaProps): ReactNode {
                 >
                   <span className={clsx(styles.pastiglia, styles[c])}>
                     {colore === c && (
-                      <FontAwesomeIcon
-                        icon={faCheck}
+                      <InlineIcon
+                        icon="circle-check"
                         className={styles.spunta}
                       />
                     )}
@@ -504,7 +503,7 @@ function Scheda({ voce, note, accanto }: SchedaProps): ReactNode {
                   data-azione="modifica"
                   onClick={() => note.setInModifica(voce.id)}
                 >
-                  <FontAwesomeIcon icon={faPen} aria-hidden="true" />
+                  <InlineIcon icon="pen" aria-hidden="true" />
                   {a.nota ? 'Modifica' : 'Nota'}
                 </button>
                 <button
@@ -515,7 +514,7 @@ function Scheda({ voce, note, accanto }: SchedaProps): ReactNode {
                   title="Togli l'annotazione"
                   onClick={togliTutto}
                 >
-                  <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+                  <InlineIcon icon="trash-can" aria-hidden="true" />
                 </button>
               </>
             )}

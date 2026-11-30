@@ -691,7 +691,7 @@ html[data-theme='light'] .footer__logo {
   font-weight: 700;
 }
 
-/* ─── Icone duotone (FA Pro) accanto ai titoli di /perche-python ───
+/* ─── Icone duotone (RB Icons) accanto ai titoli di /perche-python ───
    Rese via mask-image: prendono l'accent del sito (due toni grazie alle
    opacity .4/1 dei layer duotone) e restano leggibili sia in dark che light.
    L'icona di ogni sezione è scelta dalla custom property --sec-icon sul
@@ -714,7 +714,7 @@ html[data-theme='light'] .footer__logo {
   --sec-icon: url(./icons/perche-python/rabbit-running.svg);
 }
 [class*='mdxPageWrapper'] article h2#mito-interpretato {
-  --sec-icon: url(./icons/perche-python/square-terminal.svg);
+  --sec-icon: url(./icons/perche-python/terminal-window.svg);
 }
 [class*='mdxPageWrapper'] article h2#mito-semplice {
   --sec-icon: url(./icons/perche-python/feather.svg);
@@ -1684,4 +1684,12 @@ html[data-theme='dark'] [data-exercise-kind='esercizio'] {
 html[data-theme='dark'] [data-exercise-kind='laboratorio'] {
   --ex-pa: #2dd4bf;
   --ex-pa-soft: #5eead4;
+}
+
+/* Icone RB in linea con il testo (<InlineIcon>): allineate alla linea di base,
+   come le icone dei pulsanti e delle etichette. */
+:where(svg.rb-inline) {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
 }

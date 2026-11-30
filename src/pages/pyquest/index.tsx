@@ -13,14 +13,7 @@
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faStar,
-  faLock,
-  faPlay,
-  faFlagCheckered,
-} from '@fortawesome/free-solid-svg-icons';
-import { faStar as faStarOutline } from '@fortawesome/free-regular-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import clsx from 'clsx';
 import { useWorldData } from '@site/src/components/PyQuest/useWorldData';
 import {
@@ -39,9 +32,10 @@ function Stars({ n }: { n: number }) {
       aria-label={n === 0 ? 'nessuna stella' : `${n} stelle su 3`}
     >
       {[1, 2, 3].map((i) => (
-        <FontAwesomeIcon
+        <InlineIcon
           key={i}
-          icon={i <= n ? faStar : faStarOutline}
+          icon="star"
+          dim={i > n}
           className={clsx(styles.star, i <= n && styles.starOn)}
         />
       ))}
@@ -88,7 +82,7 @@ function LevelRow({
         aria-disabled="true"
       >
         {meta}
-        <FontAwesomeIcon icon={faLock} className={styles.levelIcon} />
+        <InlineIcon icon="lock" className={styles.levelIcon} />
       </div>
     );
   }
@@ -104,7 +98,7 @@ function LevelRow({
       {saved?.done ? (
         <Stars n={stars} />
       ) : (
-        <FontAwesomeIcon icon={faPlay} className={styles.levelIcon} />
+        <InlineIcon icon="play" className={styles.levelIcon} />
       )}
     </Link>
   );
@@ -130,7 +124,7 @@ function WorldCard({ world }: { world: WorldDef }) {
           </Heading>
           <p className={styles.cardDesc}>{world.description}</p>
           <div className={styles.progress}>
-            <FontAwesomeIcon icon={faFlagCheckered} aria-hidden="true" />
+            <InlineIcon icon="flag-checkered" aria-hidden="true" />
             <span>
               {done} / {total} completati
             </span>
