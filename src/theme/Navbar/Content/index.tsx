@@ -4,8 +4,8 @@
  * quelli di destra. Il componente si nasconde da sé quando nessun percorso
  * è attivo, quindi di norma la navbar resta vuota al centro.
  * A destra, prima di GitHub, il pulsante del quaderno (/quaderno, fase Q3
- * del piano pm/piano-2026-11-quaderno.md), con un pallino se lo zaino è
- * offline o in errore (Q5).
+ * del piano pm/piano-2026-11-quaderno.md) e quello dello zaino (/zaino), con
+ * un pallino se lo zaino è offline o in errore (Q5).
  */
 import React, { type ReactNode } from 'react';
 import clsx from 'clsx';
@@ -115,14 +115,21 @@ export default function NavbarContent(): ReactNode {
           <NavbarItems items={rightItems} />
           <NavbarIconButton
             to="/quaderno"
-            ariaLabel={
-              haProblemi(zaino)
-                ? 'Il tuo quaderno (lo zaino ha un problema)'
-                : 'Il tuo quaderno'
-            }
+            ariaLabel="Il tuo quaderno"
             tooltip="Quaderno"
             icon={<InlineIcon icon="highlighter" />}
-            accent="amber"
+            accent="giallo"
+          />
+          <NavbarIconButton
+            to="/zaino"
+            ariaLabel={
+              haProblemi(zaino)
+                ? 'Il tuo zaino (ha un problema)'
+                : 'Il tuo zaino'
+            }
+            tooltip="Zaino"
+            icon={<InlineIcon icon="backpack" />}
+            accent="verde"
             pallino={haProblemi(zaino)}
           />
           <NavbarIconButton
@@ -132,14 +139,14 @@ export default function NavbarContent(): ReactNode {
             ariaLabel="Repository GitHub"
             tooltip="GitHub"
             icon={<InlineIcon icon="github" />}
-            accent="cyan"
+            accent="viola"
           />
           <NavbarIconButton
             to="/support/"
             ariaLabel="Offrimi un caffè"
             tooltip="Offrimi un caffè"
             icon={<InlineIcon icon="mug-saucer" />}
-            accent="amber"
+            accent="arancio"
           />
           <NavbarColorModeToggle className={styles.colorModeToggle} />
           {!searchBarItem && (

@@ -61,20 +61,45 @@
   display: block;
 }
 
-/* Accent hover color — solo l'icona si tinge, il glyph default è muted */
-.cyan:hover {
-  color: var(--at-accent);
+/* ── Colori ─────────────────────────────────────────────────
+   Ogni pulsante ha il suo colore, preso dai token --tt-* di custom.css:
+   l'icona al passaggio del mouse e il tooltip (testo, bordo, alone).
+   I token cambiano con il tema, quindi il tooltip è chiaro in tema chiaro
+   e scuro in tema scuro. */
+
+.giallo {
+  --c: var(--tt-giallo);
+  --c-bg: var(--tt-giallo-bg);
+  --c-border: var(--tt-giallo-border);
+  --c-glow: var(--tt-giallo-glow);
 }
 
-.amber:hover {
-  color: #c8845c;
+.verde {
+  --c: var(--tt-verde);
+  --c-bg: var(--tt-verde-bg);
+  --c-border: var(--tt-verde-border);
+  --c-glow: var(--tt-verde-glow);
 }
 
-.red:hover {
-  color: #ef4444;
+.viola {
+  --c: var(--tt-viola);
+  --c-bg: var(--tt-viola-bg);
+  --c-border: var(--tt-viola-border);
+  --c-glow: var(--tt-viola-glow);
 }
 
-/* ── Neon tooltip with caret pointing to the button ─────────── */
+.arancio {
+  --c: var(--tt-arancio);
+  --c-bg: var(--tt-arancio-bg);
+  --c-border: var(--tt-arancio-border);
+  --c-glow: var(--tt-arancio-glow);
+}
+
+.btn:hover {
+  color: var(--c);
+}
+
+/* ── Tooltip con la freccia verso il pulsante ───────────────── */
 
 .tooltip {
   position: absolute;
@@ -83,8 +108,12 @@
   transform: translate(0, 4px);
   padding: 6px 12px;
   border-radius: var(--radius-xs);
-  background: rgba(7, 9, 13, 0.92);
-  border: 1px solid;
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  color: var(--c);
+  box-shadow:
+    var(--tt-ombra),
+    0 0 18px -4px var(--c-glow);
   font-family: var(--font-mono-ui);
   font-size: 12px;
   font-weight: 600;
@@ -98,15 +127,22 @@
   z-index: 100;
 }
 
-/* Caret: outer triangle = border color, inner triangle = bg color
-   stacked just inside. The button is 32px wide and the tooltip is
-   anchored to the right edge, so right-offset ≈ button-half-width. */
+/* In tema scuro un leggero bagliore neon sul testo; in tema chiaro no,
+   perché sul fondo chiaro sporcherebbe le lettere. */
+html[data-theme='dark'] .tooltip {
+  text-shadow: 0 0 8px var(--c-glow);
+}
+
+/* Freccia: triangolo esterno nel colore del bordo, interno nel colore del
+   fondo. Il pulsante è largo 32 px e il tooltip è allineato al suo bordo
+   destro, quindi la freccia sta a metà pulsante. */
 .tooltip::before {
   content: '';
   position: absolute;
   bottom: 100%;
   right: 10px;
   border: 6px solid transparent;
+  border-bottom-color: var(--c-border);
 }
 
 .tooltip::after {
@@ -116,13 +152,14 @@
   right: 11px;
   margin-top: 1px;
   border: 5px solid transparent;
-  border-bottom-color: rgba(7, 9, 13, 0.92);
+  border-bottom-color: var(--c-bg);
 }
 
 .tooltipGlow {
   position: absolute;
   inset: -4px;
   border-radius: var(--radius-sm);
+  background: radial-gradient(closest-side, var(--c-glow), transparent 70%);
   filter: blur(8px);
   z-index: -1;
   animation: navIconPopupPulse 2.2s ease-in-out infinite;
@@ -137,86 +174,6 @@
 .btn:focus-visible .tooltip {
   opacity: 1;
   transform: translate(0, 0);
-}
-
-/* ── Accent variants ───────────────────────────────────────── */
-
-.cyan .tooltip {
-  border-color: var(--at-accent);
-  color: var(--at-accent-soft);
-  text-shadow:
-    0 0 8px var(--at-accent),
-    0 0 16px rgba(56, 189, 248, 0.4);
-  box-shadow:
-    0 0 0 1px rgba(56, 189, 248, 0.2),
-    0 0 18px -2px var(--at-accent),
-    0 0 32px -8px var(--at-accent-soft),
-    inset 0 0 8px rgba(56, 189, 248, 0.08);
-}
-
-.cyan .tooltip::before {
-  border-bottom-color: var(--at-accent);
-  filter: drop-shadow(0 0 4px var(--at-accent));
-}
-
-.cyan .tooltipGlow {
-  background: radial-gradient(
-    closest-side,
-    rgba(56, 189, 248, 0.35),
-    transparent 70%
-  );
-}
-
-.amber .tooltip {
-  border-color: #c8845c;
-  color: #f0b072;
-  text-shadow:
-    0 0 8px #c8845c,
-    0 0 16px rgba(180, 83, 9, 0.45);
-  box-shadow:
-    0 0 0 1px rgba(200, 132, 92, 0.25),
-    0 0 18px -2px #c8845c,
-    0 0 36px -8px #b45309,
-    inset 0 0 10px rgba(180, 83, 9, 0.1);
-}
-
-.amber .tooltip::before {
-  border-bottom-color: #c8845c;
-  filter: drop-shadow(0 0 4px #c8845c);
-}
-
-.amber .tooltipGlow {
-  background: radial-gradient(
-    closest-side,
-    rgba(200, 132, 92, 0.4),
-    transparent 70%
-  );
-}
-
-.red .tooltip {
-  border-color: #ef4444;
-  color: #fca5a5;
-  text-shadow:
-    0 0 8px #ef4444,
-    0 0 16px rgba(220, 38, 38, 0.5);
-  box-shadow:
-    0 0 0 1px rgba(239, 68, 68, 0.25),
-    0 0 18px -2px #ef4444,
-    0 0 36px -8px #dc2626,
-    inset 0 0 10px rgba(220, 38, 38, 0.1);
-}
-
-.red .tooltip::before {
-  border-bottom-color: #ef4444;
-  filter: drop-shadow(0 0 4px #ef4444);
-}
-
-.red .tooltipGlow {
-  background: radial-gradient(
-    closest-side,
-    rgba(239, 68, 68, 0.4),
-    transparent 70%
-  );
 }
 
 /* Lo zaino ha bisogno di attenzione: un pallino in alto a destra, non un numero. */
