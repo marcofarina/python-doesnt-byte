@@ -64,9 +64,26 @@ export const CATEGORY_META: Record<
 
 export const RELEASES: Release[] = [
   {
-    v: '0.25.0',
+    v: '0.26.0',
     date: '1 dicembre 2026',
     latest: true,
+    notes: {
+      new: [
+        'Barra in alto: l’icona dello zaino porta alla pagina Zaino. Quando lo zaino ha un problema, per esempio manca la rete, il pallino rosso compare su questa icona e non più su quella del quaderno.',
+      ],
+      improved: [
+        'Zaino: le quattro parole del codice si scrivono in quattro caselle, ciascuna con i suggerimenti dall’elenco delle parole. Incollato in una casella, il codice intero si divide da solo; per i codici vecchi di 20 caratteri c’è una casella sola.',
+        'Zaino: per crearlo, o per cambiarne il codice, ci sono tre passi. Un avviso, le quattro parole da salvare, e una verifica in cui si riscrivono. Lo zaino nasce, o il codice cambia, solo se le parole riscritte sono giuste.',
+        'Zaino: la pagina spiega che lo zaino è uno solo e che le stesse parole lo aprono nel libro e in SQL Academy, con l’elenco di quello che ogni sito ci tiene dentro.',
+      ],
+      fixed: [
+        'Barra in alto: le etichette che compaiono passando sulle icone si leggono in tutti e due i temi. Sono chiare nel tema chiaro e scure in quello scuro, ognuna di un colore diverso; prima, nel tema chiaro, quelle dello zaino e di GitHub erano blu su fondo nero.',
+      ],
+    },
+  },
+  {
+    v: '0.25.0',
+    date: '1 dicembre 2026',
     notes: {
       content: [
         'Manuale dell’Archivista, capitolo 3: la lezione «Il valore che non c’è: NULL», che chiude il capitolo.',

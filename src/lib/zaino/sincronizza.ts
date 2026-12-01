@@ -320,8 +320,6 @@ interface OpzioniCiclo {
   completa: boolean;
   /** La scheda si sta nascondendo: `keepalive`. */
   keepalive?: boolean;
-  /** Lo zaino è appena nato qui: non c'è niente da leggere. */
-  nuovo?: boolean;
   /** Già letto da `apri`. */
   letto?: Letto;
 }
@@ -329,7 +327,7 @@ interface OpzioniCiclo {
 async function ciclo(o: OpzioniCiclo): Promise<void> {
   const m = leggiMemoria();
   if (!m) return;
-  let chiavi = await chiaviDi(m.codice);
+  const chiavi = await chiaviDi(m.codice);
   cambiaStato({ fase: 'in-corso', motivo: null });
   let rileggi = o.completa || m.versione === null || !m.ultimo;
   let letto = o.letto ?? null;
@@ -340,7 +338,7 @@ async function ciclo(o: OpzioniCiclo): Promise<void> {
       ({ contenuto: remoto, versione } = letto);
       cambiaStato({ byte: letto.byte });
       letto = null;
-    } else if (rileggi && !(o.nuovo && tentativo === 0)) {
+    } else if (rileggi) {
       const r = await leggiRemoto(chiavi);
       if (!r && m.versione !== null) throw new Fermo('cancellato');
       remoto = r?.contenuto ?? null;
@@ -379,14 +377,6 @@ async function ciclo(o: OpzioniCiclo): Promise<void> {
       body: blob,
       keepalive: !!o.keepalive && blob.byteLength < MAX_KEEPALIVE,
     });
-    if (r.status === 412 && o.nuovo && versione === null) {
-      // Il codice appena estratto è già di un altro zaino: se ne estrae un
-      // altro, invece di leggere (e unire) lo zaino di qualcun altro.
-      m.codice = nuovoCodice();
-      salvaMemoria(m);
-      chiavi = await chiaviDi(m.codice);
-      continue;
-    }
     if (r.status === 412) {
       rileggi = true;
       continue;
@@ -534,16 +524,70 @@ export type EsitoApri =
   | 'illeggibile'
   | 'aggiorna';
 
-/** Crea uno zaino nuovo con i dati di questo dispositivo; restituisce il codice. */
-export async function crea(): Promise<string> {
+let collegamentoInCorso = false;
+
+/** Il servizio ha già uno zaino con il codice confermato. */
+export class CodiceGiaUsato extends Error {}
+
+/**
+ * Crea uno zaino con i dati di questo dispositivo e collega il browser solo
+ * dopo la conferma del servizio. `confermato` è il codice che lo studente ha
+ * già visto e riscritto: se il servizio lo trova occupato non se ne estrae un
+ * altro di nascosto, si lancia `CodiceGiaUsato`.
+ */
+export async function crea(confermato?: string): Promise<string> {
   if (!zainoSupportato()) throw new Error('zaino: browser non supportato');
-  if (leggiMemoria()) throw new Error('zaino: già collegato');
-  salvaMemoria({ codice: nuovoCodice(), versione: null, ultimo: null });
-  await sincronizza({ completa: true, nuovo: true });
-  // Il codice può essere cambiato durante la creazione (412: già usato).
-  const m = leggiMemoria();
-  if (!m) throw new Error('zaino: creazione non riuscita');
-  return m.codice;
+  if (leggiMemoria() || collegamentoInCorso)
+    throw new Error('zaino: collegamento già avviato');
+  if (
+    confermato !== undefined &&
+    (!confermato.includes('-') || normalizzaCodice(confermato) !== confermato)
+  )
+    throw new Error('zaino: codice nuovo non valido');
+  collegamentoInCorso = true;
+  try {
+    for (let tentativo = 0; tentativo < TENTATIVI; tentativo += 1) {
+      const codice = confermato ?? nuovoCodice();
+      const chiavi = await derivaChiavi(codice);
+      const ultimo = pota(contenutoLocale(null));
+      const blob = await cifra(ultimo, chiavi.chiave);
+      if (blob.byteLength > MAX_BLOB) throw new Fermo('pieno');
+      const r = await fetch(indirizzo(chiavi.id), {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'If-None-Match': '*',
+        },
+        body: blob,
+      });
+      if (r.status === 412) {
+        if (confermato !== undefined) throw new CodiceGiaUsato();
+        continue;
+      }
+      if (r.status === 413) throw new Fermo('pieno');
+      if (!r.ok) throw new ErroreServizio(r.status);
+      const versione = versioneDa(r);
+      if (leggiMemoria())
+        throw new Error('zaino: già collegato in un’altra scheda');
+      fermaTimer();
+      salvaMemoria({ codice, versione, ultimo });
+      chiaviCache = { codice, chiavi: Promise.resolve(chiavi) };
+      cambiaStato({
+        fase: 'sincronizzato',
+        motivo: null,
+        ultima: new Date().toISOString(),
+        byte: blob.byteLength,
+        inSospeso: false,
+      });
+      // Le note possono cambiare mentre si aspetta la risposta del servizio.
+      if (canonico(pota(contenutoLocale(ultimo))) !== canonico(ultimo))
+        suModificaLocale();
+      return codice;
+    }
+    throw new CodiceGiaUsato();
+  } finally {
+    collegamentoInCorso = false;
+  }
 }
 
 export interface OpzioniApri {
@@ -671,16 +715,18 @@ export type EsitoCambia =
         | 'non-sincronizzato'
         | 'pieno'
         | 'servizio'
-        | 'offline';
+        | 'offline'
+        | 'gia-usato';
     };
 
 /**
  * «Cambia codice»: crea uno zaino nuovo con lo stesso contenuto, poi cancella
  * il vecchio. L'ordine conta: se qualcosa va storto prima che il nuovo esista,
  * il vecchio resta com'è. Gli altri dispositivi devono riaprire lo zaino con
- * il codice nuovo.
+ * il codice nuovo. `confermato` è il codice nuovo che lo studente ha già
+ * visto e riscritto: se il servizio lo trova occupato, l'esito è `gia-usato`.
  */
-export async function cambiaCodice(): Promise<EsitoCambia> {
+export async function cambiaCodice(confermato?: string): Promise<EsitoCambia> {
   if (!leggiMemoria()) return { ok: false, motivo: 'non-collegato' };
   if (corrente) await corrente.catch(() => undefined);
   await sincronizza({ completa: true });
@@ -706,9 +752,14 @@ export async function cambiaCodice(): Promise<EsitoCambia> {
     let nuove: Chiavi | null = null;
     let blob = new Uint8Array();
     let r: Response | null = null;
-    // Su 412 il codice estratto è già di un altro zaino: se ne estrae un altro.
-    for (let t = 0; t < TENTATIVI && (!r || r.status === 412); t += 1) {
-      codice = nuovoCodice();
+    // Su 412 il codice estratto è già di un altro zaino: se ne estrae un
+    // altro, ma non al posto di quello che lo studente ha confermato.
+    for (
+      let t = 0;
+      t < TENTATIVI && (!r || (r.status === 412 && confermato === undefined));
+      t += 1
+    ) {
+      codice = confermato ?? nuovoCodice();
       nuove = await derivaChiavi(codice);
       blob = await cifra(contenuto, nuove.chiave);
       if (blob.byteLength > MAX_BLOB) return { ok: false, motivo: 'pieno' };
@@ -725,6 +776,8 @@ export async function cambiaCodice(): Promise<EsitoCambia> {
         return { ok: false, motivo: 'offline' };
       }
     }
+    if (r?.status === 412 && confermato !== undefined)
+      return { ok: false, motivo: 'gia-usato' };
     if (!r?.ok || !nuove) return { ok: false, motivo: 'servizio' };
     // Il nuovo zaino esiste: da qui questo dispositivo usa il nuovo codice.
     const versioneVecchia = m.versione;

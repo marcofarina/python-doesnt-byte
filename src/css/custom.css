@@ -103,9 +103,65 @@ html[data-theme='light'] {
   --py-def: #393a34;
   --py-op: #393a34;
   --py-id: #393a34;
+
+  /* Tooltip delle icone della navbar (NavbarIconButton, ColorModeToggle):
+     fondo chiaro in tema chiaro, scuro in tema scuro, un colore per pulsante.
+     --tt-<colore>: testo; -bg: fondo; -border: bordo e freccia; -glow: alone.
+     Il testo resta ≥ 4.5:1 sul suo fondo (WCAG 1.4.3), il bordo ≥ 3:1 sul
+     fondo della navbar (1.4.11). */
+  --tt-giallo: #854d0e;
+  --tt-giallo-bg: #fefce8;
+  --tt-giallo-border: #a16207;
+  --tt-giallo-glow: rgba(202, 138, 4, 0.25);
+  --tt-verde: #065f46;
+  --tt-verde-bg: #ecfdf5;
+  --tt-verde-border: #059669;
+  --tt-verde-glow: rgba(16, 185, 129, 0.25);
+  --tt-viola: #6d28d9;
+  --tt-viola-bg: #f5f3ff;
+  --tt-viola-border: #8b5cf6;
+  --tt-viola-glow: rgba(139, 92, 246, 0.25);
+  --tt-arancio: #9a3412;
+  --tt-arancio-bg: #fff7ed;
+  --tt-arancio-border: #ea580c;
+  --tt-arancio-glow: rgba(249, 115, 22, 0.25);
+  --tt-rosso: #b91c1c;
+  --tt-rosso-bg: #fef2f2;
+  --tt-rosso-border: #ef4444;
+  --tt-rosso-glow: rgba(239, 68, 68, 0.25);
+  --tt-ciano: #155e75;
+  --tt-ciano-bg: #ecfeff;
+  --tt-ciano-border: #0891b2;
+  --tt-ciano-glow: rgba(6, 182, 212, 0.25);
+  --tt-ombra: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 html[data-theme='dark'] {
+  --tt-giallo: #fde047;
+  --tt-giallo-bg: #0b0a05;
+  --tt-giallo-border: #eab308;
+  --tt-giallo-glow: rgba(234, 179, 8, 0.35);
+  --tt-verde: #6ee7b7;
+  --tt-verde-bg: #050b09;
+  --tt-verde-border: #10b981;
+  --tt-verde-glow: rgba(16, 185, 129, 0.35);
+  --tt-viola: #c4b5fd;
+  --tt-viola-bg: #09070e;
+  --tt-viola-border: #8b5cf6;
+  --tt-viola-glow: rgba(139, 92, 246, 0.4);
+  --tt-arancio: #fdba74;
+  --tt-arancio-bg: #0d0805;
+  --tt-arancio-border: #f97316;
+  --tt-arancio-glow: rgba(249, 115, 22, 0.35);
+  --tt-rosso: #fca5a5;
+  --tt-rosso-bg: #0e0606;
+  --tt-rosso-border: #ef4444;
+  --tt-rosso-glow: rgba(239, 68, 68, 0.4);
+  --tt-ciano: #67e8f9;
+  --tt-ciano-bg: #040b0d;
+  --tt-ciano-border: #06b6d4;
+  --tt-ciano-glow: rgba(6, 182, 212, 0.35);
+  --tt-ombra: 0 4px 18px rgba(0, 0, 0, 0.5);
   --at-bg: #09090b;
   --at-bg-panel: rgba(24, 24, 27, 0.6);
   --at-bg-subtle: rgba(255, 255, 255, 0.02);

@@ -1,15 +1,16 @@
 /**
  * NavbarIconButton — un pulsante icona-solo per la navbar, visualmente
- * gemello del ColorModeToggle: 2rem rotondo, FA icon, popup neon al hover
- * con caret che punta al pulsante. Il colore del popup è parametrizzato
- * (es. cyan per link funzionali tipo GitHub, ambra per il caffè).
+ * gemello del ColorModeToggle: 2rem rotondo, icona, popup al hover con la
+ * freccia che punta al pulsante. Ogni pulsante della navbar ha un colore suo
+ * (`accent`), chiaro in tema chiaro e scuro in tema scuro.
  */
 import React, { type ReactNode } from 'react';
 import Link from '@docusaurus/Link';
 
 import styles from './styles.module.css';
 
-export type IconButtonAccent = 'cyan' | 'amber' | 'red';
+/** Il colore del pulsante: token --tt-<colore> di custom.css. */
+export type IconButtonAccent = 'giallo' | 'verde' | 'viola' | 'arancio';
 
 interface Props {
   to: string;
@@ -17,7 +18,7 @@ interface Props {
   tooltip: string;
   /** L'icona da renderizzare (FA, SVG importato, qualsiasi ReactNode). */
   icon: ReactNode;
-  accent?: IconButtonAccent;
+  accent: IconButtonAccent;
   target?: string;
   rel?: string;
   /** Un pallino di attenzione sull'icona (lo zaino offline o in errore). */
@@ -29,7 +30,7 @@ export default function NavbarIconButton({
   ariaLabel,
   tooltip,
   icon,
-  accent = 'cyan',
+  accent,
   target,
   rel,
   pallino = false,
