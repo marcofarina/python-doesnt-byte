@@ -12,6 +12,12 @@
  *     ->  static/sql-datasets/archivista/corsi-colonna.sql
  *     ->  static/sql-datasets/archivista/iscrizione.sql
  *     ->  static/sql-datasets/archivista/patronus.sql
+ *     ->  static/sql-datasets/archivista/pagella.sql
+ *     ->  static/sql-datasets/archivista/pagella-seconda.sql
+ *     ->  static/sql-datasets/archivista/pagella-terza.sql
+ *     ->  static/sql-datasets/archivista/insegnamento.sql
+ *     ->  static/sql-datasets/archivista/ricettario.sql
+ *     ->  static/sql-datasets/archivista/clessidre.sql
  *
  * registro-punti: tre tabelle (studente, professore, assegnazione).
  * L'assegnazione NON porta la casa (sta in studente): è la normalizzazione
@@ -27,6 +33,21 @@
  * con il Patronus (NULL dove non c'è) e la casa senza NOT NULL (lezione «Il
  * valore che non c'è: NULL»). Gli studenti non sono quelli di studenti.json
  * (altri anni, altri personaggi): stanno in PATRONUS, come CORSI e VOTI.
+ *
+ * Capitolo 4 («Normalizzare»):
+ * pagella: una relazione sola con tutto ciò che serve a stampare le pagelle
+ * (studente, casa con colori e animale, materia con professore, voto), una
+ * riga per voto; ha le tre anomalie e rispetta tutte le regole del capitolo 3.
+ * pagella-seconda / pagella-terza: la stessa pagella dopo la seconda e dopo la
+ * terza forma normale (studente + materia + voto; poi anche casa).
+ * insegnamento: chi ha insegnato Pozioni, Difesa contro le Arti Oscure e
+ * Trasfigurazione dal 1991-92 al 1996-97 (INSEGNAMENTO nello script).
+ * ricettario: il ricettario della classe di Pozioni, dalla tabella con gli
+ * ingredienti in una cella alla decomposizione giusta e a quella sbagliata
+ * (POZIONI, INGREDIENTI, ARMADI, DOSI nello script).
+ * clessidre: il registro dei punti più il totale di ogni casa tenuto a parte,
+ * come le clessidre della scuola.
+ * Voti e materie della pagella sono quelli di MATERIE e VOTI.
  *
  * Uso:
  *   node scripts/archivio-sql.mjs           riscrive il seed
@@ -435,6 +456,515 @@ ${righeStudenti};
 `;
 }
 
+/**
+ * Righe della pagella: una per voto, nell'ordine di studenti.json e di
+ * MATERIE. L'anno è quello di corso dello studente. Colori e animale della
+ * casa vengono da case.json: nella pagella si ripetono a ogni riga.
+ */
+function righePagella(studenti, case_) {
+  controllaVoti(studenti);
+  const casa = new Map(case_.map((c) => [c.nome, c]));
+  return studenti.flatMap((s) =>
+    MATERIE.map(([materia, professore], i) => ({
+      studente: s.nome,
+      anno: s.anno,
+      casa: s.casa,
+      colori: casa.get(s.casa).colori,
+      animale: casa.get(s.casa).animale,
+      materia,
+      professore,
+      voto: VOTI[s.nome][i],
+    })),
+  );
+}
+
+function pagella(studenti, case_) {
+  const righe = righePagella(studenti, case_)
+    .map(
+      (r) =>
+        `    (${q(r.studente)}, ${r.anno}, ${q(r.casa)}, ${q(r.colori)}, ${q(r.animale)}, ${q(r.materia)}, ${q(r.professore)}, ${r.voto})`,
+    )
+    .join(',\n');
+
+  return `-- Dataset «pagella» — Volume 3, capitolo «Normalizzare».
+-- Tutto ciò che serve a stampare le pagelle di fine anno in una relazione
+-- sola, una riga per voto: studente, casa (con colori e animale), materia
+-- (con professore), voto. Rispetta le regole del capitolo 3 (un valore per
+-- cella, chiave primaria su studente e materia, nessun NULL) e ha le tre
+-- anomalie: la casa di uno studente sta in quattro righe, i colori di una
+-- casa in tante righe quante sono le coppie studente-materia, e una materia
+-- senza voti non ha un posto dove stare.
+--
+-- FILE GENERATO da scripts/archivio-sql.mjs a partire da
+-- static/archivio/hogwarts/{studenti,case}.json e da MATERIE e VOTI nello
+-- script. Non modificarlo a mano: lancia \`npm run archivio:sql\`.
+
+CREATE TABLE pagella (
+    studente      TEXT    NOT NULL,
+    anno          INTEGER NOT NULL,
+    casa          TEXT    NOT NULL,
+    colori_casa   TEXT    NOT NULL,
+    animale_casa  TEXT    NOT NULL,
+    materia       TEXT    NOT NULL,
+    professore    TEXT    NOT NULL,
+    voto          INTEGER NOT NULL,
+    PRIMARY KEY (studente, materia)
+);
+
+INSERT INTO pagella (studente, anno, casa, colori_casa, animale_casa, materia, professore, voto) VALUES
+${righe};
+`;
+}
+
+function pagellaSeconda(studenti, case_) {
+  const righe = righePagella(studenti, case_);
+  const righeStudenti = studenti
+    .map((s) => {
+      const r = righe.find((x) => x.studente === s.nome);
+      return `    (${q(s.nome)}, ${s.anno}, ${q(s.casa)}, ${q(r.colori)}, ${q(r.animale)})`;
+    })
+    .join(',\n');
+  const righeMaterie = MATERIE.map(([m, p]) => `    (${q(m)}, ${q(p)})`).join(
+    ',\n',
+  );
+  const righeVoti = righe
+    .map((r) => `    (${q(r.studente)}, ${q(r.materia)}, ${r.voto})`)
+    .join(',\n');
+
+  return `-- Dataset «pagella-seconda» — Volume 3, capitolo «Normalizzare».
+-- La pagella in seconda forma normale: lo studente (con casa, colori e
+-- animale), la materia (con il professore) e il voto, che nomina i due. Resta
+-- una dipendenza transitiva: la casa determina colori e animale.
+--
+-- FILE GENERATO da scripts/archivio-sql.mjs a partire da
+-- static/archivio/hogwarts/{studenti,case}.json e da MATERIE e VOTI nello
+-- script. Non modificarlo a mano: lancia \`npm run archivio:sql\`.
+
+CREATE TABLE studente (
+    nome          TEXT    PRIMARY KEY,
+    anno          INTEGER NOT NULL,
+    casa          TEXT    NOT NULL,
+    colori_casa   TEXT    NOT NULL,
+    animale_casa  TEXT    NOT NULL
+);
+
+CREATE TABLE materia (
+    nome        TEXT PRIMARY KEY,
+    professore  TEXT NOT NULL
+);
+
+CREATE TABLE voto (
+    studente  TEXT    NOT NULL REFERENCES studente(nome),
+    materia   TEXT    NOT NULL REFERENCES materia(nome),
+    voto      INTEGER NOT NULL,
+    PRIMARY KEY (studente, materia)
+);
+
+INSERT INTO studente (nome, anno, casa, colori_casa, animale_casa) VALUES
+${righeStudenti};
+
+INSERT INTO materia (nome, professore) VALUES
+${righeMaterie};
+
+INSERT INTO voto (studente, materia, voto) VALUES
+${righeVoti};
+`;
+}
+
+function pagellaTerza(studenti, case_) {
+  const righe = righePagella(studenti, case_);
+  const righeCase = case_
+    .map((c) => `    (${q(c.nome)}, ${q(c.colori)}, ${q(c.animale)})`)
+    .join(',\n');
+  const righeStudenti = studenti
+    .map((s) => `    (${q(s.nome)}, ${s.anno}, ${q(s.casa)})`)
+    .join(',\n');
+  const righeMaterie = MATERIE.map(([m, p]) => `    (${q(m)}, ${q(p)})`).join(
+    ',\n',
+  );
+  const righeVoti = righe
+    .map((r) => `    (${q(r.studente)}, ${q(r.materia)}, ${r.voto})`)
+    .join(',\n');
+
+  return `-- Dataset «pagella-terza» — Volume 3, capitolo «Normalizzare».
+-- La pagella in terza forma normale: la casa ha la sua relazione (colori e
+-- animale una volta sola), lo studente la nomina, il voto nomina studente e
+-- materia. È lo schema a cui arrivano i capitoli 2 e 3.
+--
+-- FILE GENERATO da scripts/archivio-sql.mjs a partire da
+-- static/archivio/hogwarts/{studenti,case}.json e da MATERIE e VOTI nello
+-- script. Non modificarlo a mano: lancia \`npm run archivio:sql\`.
+
+CREATE TABLE casa (
+    nome     TEXT PRIMARY KEY,
+    colori   TEXT NOT NULL,
+    animale  TEXT NOT NULL
+);
+
+CREATE TABLE studente (
+    nome  TEXT    PRIMARY KEY,
+    anno  INTEGER NOT NULL,
+    casa  TEXT    NOT NULL REFERENCES casa(nome)
+);
+
+CREATE TABLE materia (
+    nome        TEXT PRIMARY KEY,
+    professore  TEXT NOT NULL
+);
+
+CREATE TABLE voto (
+    studente  TEXT    NOT NULL REFERENCES studente(nome),
+    materia   TEXT    NOT NULL REFERENCES materia(nome),
+    voto      INTEGER NOT NULL,
+    PRIMARY KEY (studente, materia)
+);
+
+INSERT INTO casa (nome, colori, animale) VALUES
+${righeCase};
+
+INSERT INTO studente (nome, anno, casa) VALUES
+${righeStudenti};
+
+INSERT INTO materia (nome, professore) VALUES
+${righeMaterie};
+
+INSERT INTO voto (studente, materia, voto) VALUES
+${righeVoti};
+`;
+}
+
+/**
+ * Chi ha tenuto le tre materie dal 1991-92 (anno de *La pietra filosofale*) al
+ * 1996-97 (*Il principe mezzosangue*). Nomi della seconda traduzione Salani
+ * (Quirrell, Lockhart, Slughorn; Lupin, Moody, Umbridge e Piton non cambiano).
+ * Nel 1994-95 «Moody» è Barty Crouch Jr. sotto Polisucco: per la scuola è
+ * Moody. Fonti e date della verifica: pm/piano-2026-12-capitolo-4/progetto.md.
+ */
+const INSEGNAMENTO = [
+  ['1991-92', 'Quirrell', 'Piton'],
+  ['1992-93', 'Lockhart', 'Piton'],
+  ['1993-94', 'Lupin', 'Piton'],
+  ['1994-95', 'Moody', 'Piton'],
+  ['1995-96', 'Umbridge', 'Piton'],
+  ['1996-97', 'Piton', 'Slughorn'],
+].flatMap(([anno, difesa, pozioni]) => [
+  ['Pozioni', anno, pozioni],
+  ['Difesa contro le Arti Oscure', anno, difesa],
+  ['Trasfigurazione', anno, 'McGonagall'],
+]);
+
+function insegnamento() {
+  const righe = INSEGNAMENTO.map(
+    ([m, a, p]) => `    (${q(m)}, ${q(a)}, ${q(p)})`,
+  ).join(',\n');
+
+  return `-- Dataset «insegnamento» — Volume 3, capitolo «Normalizzare».
+-- Chi ha tenuto Pozioni, Difesa contro le Arti Oscure e Trasfigurazione dal
+-- 1991-92 al 1996-97. Una materia ha un professore per anno, non uno solo:
+-- nella pagella (un anno solo) «la materia determina il professore» regge,
+-- qui no.
+--
+-- FILE GENERATO da scripts/archivio-sql.mjs a partire da INSEGNAMENTO nello
+-- script. Non modificarlo a mano: lancia \`npm run archivio:sql\`.
+
+CREATE TABLE insegnamento (
+    materia         TEXT NOT NULL,
+    anno_scolastico TEXT NOT NULL,
+    professore      TEXT NOT NULL,
+    PRIMARY KEY (materia, anno_scolastico)
+);
+
+INSERT INTO insegnamento (materia, anno_scolastico, professore) VALUES
+${righe};
+`;
+}
+
+/**
+ * Il ricettario della classe di Pozioni. Le pozioni e gli ingredienti sono
+ * quelli dei libri (ricetta abbreviata: non ci sono tutti gli ingredienti);
+ * quantità, armadi e custodi sono un'ipotesi del dominio («immaginiamo
+ * che…»). «sanguisughe» sta in due pozioni: nella Restringente il libro
+ * nomina il succo di sanguisuga, qui semplificato. Fonti e date della
+ * verifica: pm/piano-2026-12-capitolo-4/progetto.md.
+ */
+const POZIONI = [
+  ['Pozione Polisucco', "cambiare aspetto, fino a prendere quello d'altri"],
+  ['Pozione Restringente', 'rimpicciolire chi la beve'],
+];
+
+/** Ingrediente → armadio in cui sta. */
+const INGREDIENTI = [
+  ['mosche crisope', 'armadio 3'],
+  ['sanguisughe', 'armadio 3'],
+  ['bruchi', 'armadio 3'],
+  ['corno di bicorno', 'armadio 1'],
+  ["pelle di serpente d'albero", 'armadio 1'],
+  ['milza di topo', 'armadio 4'],
+  ['poligono', 'armadio 2'],
+  ['radici di margherita', 'armadio 2'],
+  ['fico avvizzito', 'armadio 2'],
+];
+
+/** Armadio → chi ne tiene la chiave. Un custode ha due armadi. */
+const ARMADI = [
+  ['armadio 1', 'Piton'],
+  ['armadio 2', 'Sprout'],
+  ['armadio 3', 'Hagrid'],
+  ['armadio 4', 'Piton'],
+];
+
+/** Pozione, ingrediente, quantità (in pezzi), nell'ordine del ricettario. */
+const DOSI = [
+  ['Pozione Polisucco', 'mosche crisope', 4],
+  ['Pozione Polisucco', 'sanguisughe', 2],
+  ['Pozione Polisucco', 'corno di bicorno', 1],
+  ['Pozione Polisucco', 'poligono', 3],
+  ['Pozione Polisucco', "pelle di serpente d'albero", 5],
+  ['Pozione Restringente', 'radici di margherita', 2],
+  ['Pozione Restringente', 'fico avvizzito', 1],
+  ['Pozione Restringente', 'bruchi', 6],
+  ['Pozione Restringente', 'milza di topo', 7],
+  ['Pozione Restringente', 'sanguisughe', 3],
+];
+
+function controllaRicettario() {
+  const pozioni = new Set(POZIONI.map(([n]) => n));
+  const ingredienti = new Map(INGREDIENTI);
+  const armadi = new Set(ARMADI.map(([n]) => n));
+  for (const [i, a] of INGREDIENTI) {
+    if (!armadi.has(a)) {
+      throw new Error(`${i}: armadio «${a}» in INGREDIENTI, non in ARMADI`);
+    }
+  }
+  const viste = new Set();
+  for (const [p, i] of DOSI) {
+    if (!pozioni.has(p)) throw new Error(`DOSI nomina «${p}», non in POZIONI`);
+    if (!ingredienti.has(i)) {
+      throw new Error(`DOSI nomina «${i}», non in INGREDIENTI`);
+    }
+    if (viste.has(`${p}|${i}`)) {
+      throw new Error(`DOSI ripete ${p} / ${i}`);
+    }
+    viste.add(`${p}|${i}`);
+  }
+  // La decomposizione sbagliata deve poter dimostrare qualcosa: la stessa
+  // quantità in due pozioni diverse, per due ingredienti diversi.
+  const pozioniPerQuantita = new Map();
+  for (const [p, , n] of DOSI) {
+    pozioniPerQuantita.set(
+      n,
+      new Set([...(pozioniPerQuantita.get(n) ?? []), p]),
+    );
+  }
+  if (![...pozioniPerQuantita.values()].some((s) => s.size > 1)) {
+    throw new Error('DOSI: nessuna quantità compare in due pozioni diverse');
+  }
+}
+
+function ricettario() {
+  controllaRicettario();
+  const armadioDi = new Map(INGREDIENTI);
+  const custodeDi = new Map(ARMADI);
+
+  const righeGrezze = POZIONI.map(([nome, effetto]) => {
+    const celle = DOSI.filter(([p]) => p === nome)
+      .map(([, i, n]) => {
+        const a = armadioDi.get(i);
+        return `${i} (${n}; ${a}; ${custodeDi.get(a)})`;
+      })
+      .join(', ');
+    return `    (${q(nome)}, ${q(effetto)}, ${q(celle)})`;
+  }).join(',\n');
+
+  const effettoDi = new Map(POZIONI);
+  const righePiatte = DOSI.map(([p, i, n]) => {
+    const a = armadioDi.get(i);
+    return `    (${q(p)}, ${q(effettoDi.get(p))}, ${q(i)}, ${n}, ${q(a)}, ${q(custodeDi.get(a))})`;
+  }).join(',\n');
+
+  const righePozioni = POZIONI.map(([n, e]) => `    (${q(n)}, ${q(e)})`).join(
+    ',\n',
+  );
+  const righeIngredienti = INGREDIENTI.map(
+    ([n, a]) => `    (${q(n)}, ${q(a)})`,
+  ).join(',\n');
+  const righeArmadi = ARMADI.map(([n, c]) => `    (${q(n)}, ${q(c)})`).join(
+    ',\n',
+  );
+  const righeDosi = DOSI.map(
+    ([p, i, n]) => `    (${q(p)}, ${q(i)}, ${n})`,
+  ).join(',\n');
+  const righePerPozione = [...new Set(DOSI.map(([p, , n]) => `${p}|${n}`))]
+    .map((x) => x.split('|'))
+    .map(([p, n]) => `    (${q(p)}, ${n})`)
+    .join(',\n');
+  const righePerIngrediente = [...new Set(DOSI.map(([, i, n]) => `${i}|${n}`))]
+    .map((x) => x.split('|'))
+    .map(([i, n]) => `    (${q(i)}, ${n})`)
+    .join(',\n');
+
+  return `-- Dataset «ricettario» — Volume 3, capitolo «Normalizzare».
+-- Il ricettario della classe di Pozioni, in quattro forme:
+--   ricettario                    gli ingredienti di ogni pozione in una cella;
+--   ricettario_1nf                una riga per ingrediente (prima forma normale);
+--   pozione, ingrediente,         la decomposizione giusta (terza forma
+--   armadio, dose                 normale), ricomponibile senza perdere né
+--                                 inventare righe;
+--   quantita_per_pozione,         la decomposizione sbagliata, tagliata sulla
+--   quantita_per_ingrediente      quantità: ricomposta dà righe in più.
+-- Quantità, armadi e custodi sono un'ipotesi del dominio.
+--
+-- FILE GENERATO da scripts/archivio-sql.mjs a partire da POZIONI,
+-- INGREDIENTI, ARMADI e DOSI nello script. Non modificarlo a mano: lancia
+-- \`npm run archivio:sql\`.
+
+CREATE TABLE ricettario (
+    pozione      TEXT PRIMARY KEY,
+    effetto      TEXT NOT NULL,
+    ingredienti  TEXT NOT NULL
+);
+
+CREATE TABLE ricettario_1nf (
+    pozione      TEXT    NOT NULL,
+    effetto      TEXT    NOT NULL,
+    ingrediente  TEXT    NOT NULL,
+    quantita     INTEGER NOT NULL,
+    armadio      TEXT    NOT NULL,
+    custode      TEXT    NOT NULL,
+    PRIMARY KEY (pozione, ingrediente)
+);
+
+CREATE TABLE pozione (
+    nome     TEXT PRIMARY KEY,
+    effetto  TEXT NOT NULL
+);
+
+CREATE TABLE armadio (
+    nome     TEXT PRIMARY KEY,
+    custode  TEXT NOT NULL
+);
+
+CREATE TABLE ingrediente (
+    nome     TEXT PRIMARY KEY,
+    armadio  TEXT NOT NULL REFERENCES armadio(nome)
+);
+
+CREATE TABLE dose (
+    pozione      TEXT    NOT NULL REFERENCES pozione(nome),
+    ingrediente  TEXT    NOT NULL REFERENCES ingrediente(nome),
+    quantita     INTEGER NOT NULL,
+    PRIMARY KEY (pozione, ingrediente)
+);
+
+CREATE TABLE quantita_per_pozione (
+    pozione   TEXT    NOT NULL,
+    quantita  INTEGER NOT NULL,
+    PRIMARY KEY (pozione, quantita)
+);
+
+CREATE TABLE quantita_per_ingrediente (
+    ingrediente  TEXT    NOT NULL,
+    quantita     INTEGER NOT NULL,
+    PRIMARY KEY (ingrediente, quantita)
+);
+
+INSERT INTO ricettario (pozione, effetto, ingredienti) VALUES
+${righeGrezze};
+
+INSERT INTO ricettario_1nf (pozione, effetto, ingrediente, quantita, armadio, custode) VALUES
+${righePiatte};
+
+INSERT INTO pozione (nome, effetto) VALUES
+${righePozioni};
+
+INSERT INTO armadio (nome, custode) VALUES
+${righeArmadi};
+
+INSERT INTO ingrediente (nome, armadio) VALUES
+${righeIngredienti};
+
+INSERT INTO dose (pozione, ingrediente, quantita) VALUES
+${righeDosi};
+
+INSERT INTO quantita_per_pozione (pozione, quantita) VALUES
+${righePerPozione};
+
+INSERT INTO quantita_per_ingrediente (ingrediente, quantita) VALUES
+${righePerIngrediente};
+`;
+}
+
+function clessidre(studenti, punti, case_) {
+  const totale = new Map(case_.map((c) => [c.nome, 0]));
+  for (const r of punti) {
+    if (!totale.has(r.casa)) {
+      throw new Error(`punti.json: casa «${r.casa}» non è in case.json`);
+    }
+    totale.set(r.casa, totale.get(r.casa) + r.punti);
+  }
+  const professori = [...new Set(punti.map((r) => r.professore))];
+
+  const righeCase = case_
+    .map((c) => `    (${q(c.nome)}, ${totale.get(c.nome)})`)
+    .join(',\n');
+  const righeStudenti = studenti
+    .map((s) => `    (${q(s.nome)}, ${q(s.casa)}, ${s.anno})`)
+    .join(',\n');
+  const righeProfessori = professori.map((p) => `    (${q(p)})`).join(',\n');
+  const righeAssegnazioni = punti
+    .map(
+      (r, i) =>
+        `    (${i + 1}, ${q(r.studente)}, ${r.punti}, ${q(r.professore)})`,
+    )
+    .join(',\n');
+
+  return `-- Dataset «clessidre» — Volume 3, capitolo «Normalizzare».
+-- Il registro dei punti di «registro-punti» più il totale di ogni casa tenuto
+-- accanto: una copia fatta apposta, come le clessidre della scuola, che si
+-- leggono con un colpo d'occhio invece di sommare tutte le assegnazioni. Il
+-- totale è coerente con le assegnazioni finché nessuno ne aggiunge una senza
+-- aggiornarlo.
+--
+-- FILE GENERATO da scripts/archivio-sql.mjs a partire da
+-- static/archivio/hogwarts/{studenti,punti,case}.json. Non modificarlo a
+-- mano: cambia i JSON e lancia \`npm run archivio:sql\`.
+
+CREATE TABLE casa (
+    nome    TEXT    PRIMARY KEY,
+    totale  INTEGER NOT NULL
+);
+
+CREATE TABLE studente (
+    nome  TEXT    PRIMARY KEY,
+    casa  TEXT    NOT NULL REFERENCES casa(nome),
+    anno  INTEGER NOT NULL
+);
+
+CREATE TABLE professore (
+    nome  TEXT PRIMARY KEY
+);
+
+CREATE TABLE assegnazione (
+    id          INTEGER PRIMARY KEY,
+    studente    TEXT    NOT NULL REFERENCES studente(nome),
+    punti       INTEGER NOT NULL,
+    professore  TEXT    NOT NULL REFERENCES professore(nome)
+);
+
+INSERT INTO casa (nome, totale) VALUES
+${righeCase};
+
+INSERT INTO studente (nome, casa, anno) VALUES
+${righeStudenti};
+
+INSERT INTO professore (nome) VALUES
+${righeProfessori};
+
+INSERT INTO assegnazione (id, studente, punti, professore) VALUES
+${righeAssegnazioni};
+`;
+}
+
 function generate() {
   const studenti = leggi(studentiPath);
   const punti = leggi(puntiPath);
@@ -457,6 +987,12 @@ function generate() {
     'corsi-colonna.sql': corsiColonna(studenti),
     'iscrizione.sql': iscrizione(studenti),
     'patronus.sql': patronus(case_),
+    'pagella.sql': pagella(studenti, case_),
+    'pagella-seconda.sql': pagellaSeconda(studenti, case_),
+    'pagella-terza.sql': pagellaTerza(studenti, case_),
+    'insegnamento.sql': insegnamento(),
+    'ricettario.sql': ricettario(),
+    'clessidre.sql': clessidre(studenti, punti, case_),
   };
 }
 
