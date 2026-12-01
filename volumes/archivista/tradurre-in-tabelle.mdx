@@ -176,7 +176,7 @@ La tabella qui sotto mostra alcune righe della relazione `studente`, con le colo
 
 Proviamo l'altro verso: la colonna nella relazione `casa`, con il valore della chiave primaria dello studente. La riga di Serpeverde riceverebbe la matricola di Draco, e quella di Corvonero la matricola di Padma. La riga di Grifondoro dovrebbe ricevere le matricole di Harry, Hermione, Ron, Neville, Fred e George: sei valori in una cella, e una cella di una relazione contiene un solo valore atomico. Sei colonne `studente_1`, `studente_2` e così via spostano il problema al settimo Grifondoro, come le colonne `legno_2` e `nucleo_2` della lezione "[Le cardinalità](./le-cardinalita.mdx)" spostavano il problema alla terza bacchetta di Ron. La colonna che registra l'associazione può stare da un lato solo: nella relazione dell'entità che compare al massimo in una coppia, cioè quella con il massimo 1 accanto a sé.
 
-Nello schema la nuova colonna `casa` è in corsivo, e sotto lo schema una riga indica a quale chiave primaria si riferisce, nella stessa forma dei vincoli sui domini della lezione precedente:
+Nello schema la nuova colonna `casa` è sottolineata con un tratteggio, e sotto lo schema una riga indica a quale chiave primaria si riferisce, nella stessa forma dei vincoli sui domini della lezione precedente:
 
 <Schema def="studente([matricola], nome, cognome, anno, patronus, {casa})" />
 
@@ -326,7 +326,7 @@ Altre soluzioni sono accettabili, se motivate. Per esempio, `firma` può diventa
 | associazione uno a uno        | una relazione sola, se il massimo 1 è una regola del dominio e le due entità non hanno altre associazioni; altrimenti una chiave esterna nella relazione dell'entità con il minimo 1 |
 | generalizzazione              | tolta prima della traduzione, con uno dei tre modi                                                     |
 
-- Una chiave esterna è un attributo i cui valori devono comparire nella chiave primaria di un'altra relazione. Nello schema si scrive in corsivo, con sotto la chiave primaria a cui si riferisce.
+- Una chiave esterna è un attributo i cui valori devono comparire nella chiave primaria di un'altra relazione. Nello schema si sottolinea con un tratteggio, e sotto lo schema si scrive la chiave primaria a cui si riferisce.
 - La chiave esterna di un'associazione uno a molti non può stare dall'altro lato: lì una cella dovrebbe contenere più valori.
 - Un molti a molti con la chiave esterna in una delle due relazioni riscrive l'entità a ogni coppia: è ridondanza.
 - La chiave primaria della relazione di un'associazione è la coppia, perché un'associazione non contiene due volte la stessa coppia. Se la coppia si ripete, il fatto è un'entità, con il suo `id`.

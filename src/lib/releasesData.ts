@@ -73,7 +73,7 @@ export const RELEASES: Release[] = [
         'Biblioteca dell’Apprendista: l’esercizio «Il registro della Lega Pokémon», assegnato dalla lezione su NULL. Un foglio di calcolo da trasformare in schema relazionale, che prepara il capitolo sulla normalizzazione.',
       ],
       fixed: [
-        'Schemi logici: le chiavi esterne, scritte inclinate, non si sovrappongono più all’attributo che le precede (si vedeva nelle lezioni «Le chiavi esterne» e «Il valore NULL»).',
+        'Schemi logici: le chiavi esterne sono sottolineate con un tratteggio invece che inclinate. L’inclinazione si notava appena e faceva sovrapporre la chiave esterna all’attributo che la precede (si vedeva nelle lezioni «Le chiavi esterne» e «Il valore NULL»). Un attributo che è sia chiave primaria sia chiave esterna ha tutte e due le linee: continua sopra, tratteggiata sotto.',
         'Schemi logici: più relazioni di seguito stanno in un solo riquadro, una per riga, invece che in un riquadro ciascuna.',
       ],
     },

@@ -53,13 +53,12 @@
   text-underline-offset: 0.2em;
 }
 
+/* Chiave esterna: sottolineato tratteggiato. È un bordo e non una
+   text-decoration, così in un attributo che è anche chiave primaria le due
+   linee convivono: continua sopra, tratteggiata sotto. */
 .fk {
-  /* Excalifont non ha il corsivo: lo inclino a mano. */
-  display: inline-block;
-  transform: skewX(-12deg);
-  /* Un inline-block eredita il rientro appeso del box e scivolerebbe sopra
-     l'attributo precedente. */
-  text-indent: 0;
+  border-bottom: 2px dashed currentColor;
+  padding-bottom: 0.15em;
 }
 
 html[data-theme='dark'] .schema {
