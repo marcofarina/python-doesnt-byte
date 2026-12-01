@@ -26,11 +26,13 @@
  *   controlla che il testo di una nota non ci sia.
  *
  * - La pagina `/zaino` e la modalità temporanea (fase Q5): link `#codice=` che
- *   compila il campo e sparisce dall'indirizzo, «Non è il mio computer»
+ *   compila le quattro caselle e sparisce dall'indirizzo, creazione in tre
+ *   passi (niente zaino prima che le parole riscritte siano giuste), «Non è il mio computer»
  *   (`localStorage` intatto, tutto in `sessionStorage`, niente dopo la chiusura
  *   della scheda, note del profilo di nuovo visibili dopo «Esci»), «Cambia
- *   codice» (il vecchio zaino risponde 404, il nuovo ha le stesse note), un 413
- *   simulato che dà «zaino pieno» e il pallino sull'icona della navbar.
+ *   codice» con gli stessi passi (il vecchio zaino risponde 404, il nuovo ha le
+ *   stesse note), un 413 simulato che dà «zaino pieno» e il pallino sull'icona
+ *   dello zaino nella navbar.
  *
  * Lavora contro `npm start` sulla porta 3000. Il browser è il Chrome installato
  * (`channel: 'chrome'`); per usarne un altro, QUADERNO_CHROME=/percorso/chrome.
@@ -1657,6 +1659,30 @@ const collegato = (page) =>
       window.__zaino.stato().fase === 'sincronizzato',
   );
 
+/** Le quattro caselle del codice in /zaino, come le scrive lo studente. */
+async function scriviParole(page, codice) {
+  const parole = codice.split('-');
+  for (let i = 0; i < 4; i += 1)
+    await page.locator('[data-zaino-parole] input').nth(i).fill(parole[i]);
+}
+
+/** Le quattro parole mostrate da `ParoleCodice`, senza i numeri. */
+async function paroleMostrate(page) {
+  const voci = await page
+    .locator('[data-zaino-codice] li')
+    .evaluateAll((li) => li.map((x) => x.lastChild.textContent.trim()));
+  return voci.join('-');
+}
+
+/** Passi 1 e 2 di creazione o cambio codice: avviso, parole; restituisce il codice. */
+async function primiPassi(page) {
+  await page.check('[data-zaino-capito]');
+  await page.click('[data-azione="mostra-parole"]');
+  const codice = await paroleMostrate(page);
+  await page.click('[data-azione="salvate"]');
+  return codice;
+}
+
 async function proveZainoPagina(browser) {
   const A = await dispositivo(browser);
   const C = await dispositivo(browser);
@@ -1678,17 +1704,19 @@ async function proveZainoPagina(browser) {
   let ripristino = null;
 
   await caso(
-    'zaino: link #codice= → campo compilato, frammento tolto, «Apri» collega',
+    'zaino: link #codice= → caselle compilate, frammento tolto, «Apri» collega',
     async () => {
       const B = await dispositivo(browser);
       try {
         await B.page.goto(`${PAGINA_ZAINO}#codice=${codice.toUpperCase()}`, {
           waitUntil: 'networkidle',
         });
-        await B.page.waitForSelector('[data-zaino-input]');
+        await B.page.waitForSelector('[data-zaino-parole]');
         await B.page.waitForFunction(() => location.hash === '');
-        const campo = await B.page.inputValue('[data-zaino-input]');
-        assert.equal(campo, codice, 'codice nella forma canonica');
+        const campi = await B.page
+          .locator('[data-zaino-parole] input')
+          .evaluateAll((c) => c.map((x) => x.value).join('-'));
+        assert.equal(campi, codice, 'una parola per casella, forma canonica');
         await B.page.click('[data-azione="apri"]');
         await B.page.waitForSelector('[data-zaino-stato="sincronizzato"]');
         await B.page.waitForTimeout(700); // la scrittura su disco ha 300 ms di ritardo
@@ -1718,6 +1746,7 @@ async function proveZainoPagina(browser) {
     'zaino: codice sbagliato dalla pagina → messaggio, niente collegamento',
     async () => {
       await D.page.goto(PAGINA_ZAINO, { waitUntil: 'networkidle' });
+      await D.page.click('[data-azione="cambia-modulo"]');
       await D.page.fill('[data-zaino-input]', '0000-0000-0000-0000-0000');
       await D.page.check('[data-zaino-temporaneo]');
       await D.page.click('[data-azione="apri"]');
@@ -1747,7 +1776,7 @@ async function proveZainoPagina(browser) {
       const prima = await istantanea(D.page);
       assert.ok(prima['pdb:quaderno']);
       await D.page.goto(PAGINA_ZAINO, { waitUntil: 'networkidle' });
-      await D.page.fill('[data-zaino-input]', codice);
+      await scriviParole(D.page, codice);
       await D.page.check('[data-zaino-temporaneo]');
       await D.page.click('[data-azione="apri"]');
       await D.page.waitForSelector('[data-zaino-stato="sincronizzato"]');
@@ -1788,7 +1817,7 @@ async function proveZainoPagina(browser) {
     async () => {
       await D.page.click('[data-azione="esci"]');
       await D.page.click('[data-azione="conferma-esci"]');
-      await D.page.waitForSelector('[data-azione="crea"]');
+      await D.page.waitForSelector('[data-azione="inizia-crea"]');
       const resto = await sonda(D.page, () => [
         sessionStorage.getItem('pdb:zaino'),
         sessionStorage.getItem('pdb:quaderno'),
@@ -1797,6 +1826,48 @@ async function proveZainoPagina(browser) {
       assert.deepEqual(resto, [null, null, null]);
       assert.deepEqual(await istantanea(D.page), ripristino);
       assert.equal(await D.page.locator('[data-barra-temporanea]').count(), 0);
+    },
+  );
+
+  await caso(
+    'zaino: crea dalla pagina → parola sbagliata segnalata, poi collegato col codice riscritto',
+    async () => {
+      await D.page.click('[data-azione="inizia-crea"]');
+      const creato = await primiPassi(D.page);
+      assert.match(creato, /^[a-z]{4,9}(-[a-z]{4,9}){3}$/);
+      assert.equal(
+        await sonda(D.page, () => window.__zaino.codice()),
+        null,
+        'niente zaino prima della verifica',
+      );
+      const sbagliate = creato.split('-');
+      sbagliate[2] = sbagliate[2] === 'zzzz' ? 'yyyy' : 'zzzz';
+      await scriviParole(D.page, sbagliate.join('-'));
+      await D.page.click('[data-azione="crea"]');
+      await D.page.waitForSelector('#zaino-parola-errata');
+      assert.equal(
+        await D.page
+          .locator('[data-zaino-parole] input[aria-invalid="true"]')
+          .count(),
+        1,
+      );
+      assert.equal(await sonda(D.page, () => window.__zaino.codice()), null);
+      // Prime quattro lettere e maiuscole: bastano.
+      await scriviParole(
+        D.page,
+        creato
+          .split('-')
+          .map((p) => p.slice(0, 4).toUpperCase())
+          .join('-'),
+      );
+      await D.page.click('[data-azione="crea"]');
+      await D.page.waitForSelector('[data-zaino-passo="4"]');
+      assert.equal(await sonda(D.page, () => window.__zaino.codice()), creato);
+      const id = await sonda(D.page, () => window.__zaino.id());
+      assert.equal((await fetch(`${ZAINO}/v1/zaino/${id}`)).status, 200);
+      await D.page.click('[data-azione="vai-allo-zaino"]');
+      await D.page.waitForSelector('[data-azione="cambia"]');
+      assert.equal(await sonda(D.page, () => window.__zaino.cancella()), true);
     },
   );
 
@@ -1836,11 +1907,15 @@ async function proveZainoPagina(browser) {
       await A.page.goto(PAGINA_ZAINO, { waitUntil: 'networkidle' });
       await A.page.waitForSelector('[data-azione="cambia"]');
       await A.page.click('[data-azione="cambia"]');
+      nuovoCodice = await primiPassi(A.page);
+      assert.equal(
+        await sonda(A.page, () => window.__zaino.id()),
+        vecchioId,
+        'il codice non cambia prima della verifica',
+      );
+      await scriviParole(A.page, nuovoCodice);
       await A.page.click('[data-azione="conferma-cambia"]');
       await A.page.waitForSelector('[data-zaino-cambiato]');
-      nuovoCodice = (
-        await A.page.locator('[data-zaino-codice]').innerText()
-      ).trim();
       assert.match(nuovoCodice, /^[a-z]{4,9}(-[a-z]{4,9}){3}$/);
       assert.notEqual(nuovoCodice, codice);
       assert.equal((await fetch(`${ZAINO}/v1/zaino/${vecchioId}`)).status, 404);
