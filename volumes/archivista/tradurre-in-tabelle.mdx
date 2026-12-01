@@ -234,6 +234,12 @@ La regola giusta è un'altra. Un'associazione molti a molti diventa una relazion
 - `iscrizione.studente` si riferisce a `studente.matricola`;
 - la coppia `iscrizione.materia`, `iscrizione.anno` si riferisce alla coppia `corso.materia`, `corso.anno`.
 
+:::note[Due linee sotto lo stesso attributo]
+
+Nello schema di `iscrizione` le colonne `studente`, `materia` e `anno` hanno due linee: quella continua le segna come parti della chiave primaria, quella tratteggiata come chiavi esterne. Una colonna può avere tutti e due i ruoli, e li ha in ogni relazione nata da un'associazione molti a molti: insieme alle altre colonne della chiave identifica la riga, e da sola o con le altre colonne della stessa chiave esterna indica una riga di un'altra relazione. La colonna `voto` non ha nessuna linea, perché non fa parte né della chiave primaria né di una chiave esterna.
+
+:::
+
 La chiave esterna verso `corso` è composta, come la chiave primaria a cui si riferisce: la materia e l'anno indicano un corso solo se presi insieme. Il voto, che è un attributo della coppia, sta nella riga della coppia. Nome, cognome e casa di Harry restano scritti una volta sola, nella relazione `studente`, e nella relazione `iscrizione` Harry compare soltanto con la sua matricola, una volta per ogni corso.
 
 La chiave primaria di `iscrizione` è formata da tutte e tre le colonne che vengono dalle due entità, cioè dalla coppia studente e corso. Nel capitolo 2 abbiamo detto che un'associazione è un insieme di coppie, e che la stessa coppia non può comparire due volte: nella relazione `iscrizione` quella regola diventa la chiave primaria, e il DBMS la fa rispettare.
