@@ -1,0 +1,63 @@
+---
+title: Il registro della Lega Pokémon
+sidebar_label: Il registro della Lega
+sidebar_position: 1
+description: Un foglio di calcolo con una riga per ogni medaglia vinta, da leggere, mettere alla prova e trasformare in uno schema relazionale. I problemi che emergono sono il punto di partenza della normalizzazione.
+exercise_kind: esercizio
+assigned_in: archivista/il-valore-null
+theory:
+  [
+    archivista/stessa-informazione-due-volte,
+    archivista/il-modello-relazionale,
+    archivista/tradurre-in-tabelle,
+    archivista/il-valore-null,
+  ]
+difficulty: medio
+time: '90 min'
+hide_chapter_kicker: true
+---
+
+:::exercise
+
+- Accorgerti che un'informazione nuova non si può registrare quando lascerebbe `NULL` una parte della chiave primaria
+- Decidere quali colonne di uno schema possono restare `NULL` dopo aver sciolto una tabella piatta
+
+:::
+
+La Lega Pokémon di Kanto registra in un foglio di calcolo le medaglie che gli allenatori vincono nelle palestre della regione. Ogni riga del foglio è una medaglia, e accanto alla medaglia l'impiegato dell'ufficio ha scritto tutto quello che gli serviva sapere: chi l'ha vinta, da dove viene, con quali Pokémon viaggia, chi guida la palestra e con quale tipo di Pokémon combatte. Con quattro iscritti il foglio funziona. La prossima stagione gli iscritti saranno qualche centinaio, e la Lega ti ha chiesto di trasformare il foglio in un database.
+
+Il foglio, oggi, è questo:
+
+| tessera | allenatore | citta_natale     | regione | squadra                       | palestra    | capopalestra | tipo    | medaglia   | data       |
+| ------- | ---------- | ---------------- | ------- | ----------------------------- | ----------- | ------------ | ------- | ---------- | ---------- |
+| 101     | Rosso      | Biancavilla      | Kanto   | Pikachu, Bulbasaur            | Plumbeopoli | Brock        | Roccia  | Sasso      | 2026-03-02 |
+| 101     | Rosso      | Biancavilla      | Kanto   | Pikachu, Bulbasaur            | Celestopoli | Misty        | Acqua   | Cascata    | 2026-03-20 |
+| 101     | Rosso      | Biancavilla      | Kanto   | Pikachu, Bulbasaur, Pidgeotto | Aranciopoli | Lt. Surge    | Elettro | Tuono      | 2026-04-11 |
+| 102     | Blu        | Biancavilla      | Kanto   | Squirtle, Pidgey              | Plumbeopoli | Brock        | Roccia  | Sasso      | 2026-02-25 |
+| 102     | Blu        | Biancavilla      | Kanto   | Squirtle, Pidgey              | Celestopoli | Misty        | Acqua   | Cascata    | 2026-03-08 |
+| 103     | Oro        | Borgo Foglianova | Johto   | Cyndaquil, Togepi             | Plumbeopoli | Brock        | Roccia  | Sasso      | 2026-03-20 |
+| 103     | Oro        | Borgo Foglianova | Kanto   | Cyndaquil, Togepi             | Celestopoli | Misty        | Acqua   | Cascata    | 2026-04-30 |
+| 104     | Vera       | Albanova         | Hoenn   | Torchic, Pikachu              | Celestopoli | Misty        | Acqua   | Cascata    | 2026-04-15 |
+| 104     | Vera       | Albanova         | Hoenn   | Torchic, Pikachu              | Azzurropoli | Erika        | Erba    | Arcobaleno | 2026-05-06 |
+
+La tessera è il numero che la Lega assegna a ogni allenatore al momento dell'iscrizione, e non lo riutilizza mai. La squadra elenca i Pokémon con cui l'allenatore viaggia oggi. Le regioni sono più di una perché la Lega di Kanto accetta allenatori da tutto il mondo. Ogni palestra prende il nome dalla città in cui si trova e ha un solo capopalestra alla volta. Il tipo della palestra è il tipo dei Pokémon con cui combatte il capopalestra, e la medaglia è quella che il capopalestra consegna a chi lo batte. La data è il giorno in cui l'allenatore ha vinto la medaglia. Una medaglia si vince una volta sola: chi batte di nuovo lo stesso capopalestra non ne riceve una seconda.
+
+## Richieste
+
+1. **La chiave del foglio.** Trova la chiave primaria del foglio, cioè l'insieme più piccolo di colonne che distingue ogni riga da tutte le altre, e spiega perché una colonna sola non basta. Indica poi la colonna che non rispetta la regola di un solo valore atomico per cella. La Lega vuole sapere quanti allenatori hanno un Pikachu in squadra: spiega perché quella colonna rende difficile rispondere, e perché contare le righe in cui compare il nome Pikachu dà un numero sbagliato.
+2. **Le contraddizioni.** Il foglio si contraddice già in due punti. Trova le due contraddizioni e, per ciascuna, scrivi quale informazione è scritta in più righe e se il foglio permette di stabilire quale delle due versioni è giusta.
+3. **Quattro eventi.** Per ogni evento qui sotto, descrivi che cosa deve fare l'impiegato nel foglio e che cosa va storto. Quando riconosci un'anomalia di aggiornamento, inserimento o cancellazione, scrivi quale.
+   - A Plumbeopoli arriva un nuovo capopalestra.
+   - A Fucsiapoli apre una palestra nuova: il capopalestra è Koga, il tipo è Veleno, la medaglia è la Medaglia Anima. Nessun allenatore l'ha ancora sfidata.
+   - Si iscrive alla Lega Nina, un'allenatrice di Smeraldopoli, una città di Kanto. Nina non ha ancora sfidato nessuna palestra.
+   - Vera si ritira dalla Lega, e l'impiegato cancella le sue righe.
+4. **Chi determina che cosa.** Per ogni colonna che non fa parte della chiave primaria, rispondi a questa domanda: per conoscerne il valore basta la tessera, basta la palestra o servono tutte e due? Raggruppa le colonne secondo la risposta. Cerca poi una colonna il cui valore si ricava anche da un'altra colonna che non fa parte della chiave. Infine confronta i gruppi con gli eventi della richiesta 3, e scrivi che cosa hanno in comune le colonne coinvolte in un'anomalia.
+5. **Lo schema.** Disegna il diagramma E/R della realtà che il foglio descrive, con identificatori e cardinalità, e traducilo in uno schema relazionale. Sottolinea le chiavi primarie, indica le chiavi esterne con la chiave a cui si riferisce ciascuna e segna le colonne che possono restare `NULL`. Scrivi le ipotesi su ciò che il testo e il foglio non dicono.
+6. **La prova degli eventi.** Riprendi le due contraddizioni della richiesta 2 e i quattro eventi della richiesta 3. Per ciascuno, descrivi che cosa succede nel tuo schema: quante righe cambiano, quali righe si aggiungono, che cosa si perde. Se un problema resta anche nel tuo schema, indica la colonna che lo causa.
+
+## Obiettivi facoltativi
+
+La Lega cambia due regole. Per ciascuna, separatamente, indica come cambiano il diagramma e lo schema:
+
+- una squadra non può avere più di sei Pokémon;
+- la Lega vuole registrare anche le sfide perse, con la data di ogni sfida, e un allenatore può sfidare più volte la stessa palestra.

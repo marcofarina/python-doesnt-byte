@@ -48,12 +48,7 @@ import React, {
 import { createPortal } from 'react-dom';
 import { useLocation } from '@docusaurus/router';
 import clsx from 'clsx';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faCheck,
-  faEraser,
-  faNoteSticky,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 
 import { ancora, descrivi } from '@site/src/lib/quaderno/ancora';
 import {
@@ -596,7 +591,7 @@ function EvidenziatoreAttivo({ pagina }: { pagina: string }): ReactNode {
             >
               <span className={clsx(styles.pastiglia, styles[c])}>
                 {colorePremuto === c && (
-                  <FontAwesomeIcon icon={faCheck} className={styles.spunta} />
+                  <InlineIcon icon="circle-check" className={styles.spunta} />
                 )}
               </span>
             </button>
@@ -608,7 +603,7 @@ function EvidenziatoreAttivo({ pagina }: { pagina: string }): ReactNode {
             data-azione="nota"
             onClick={nota}
           >
-            <FontAwesomeIcon icon={faNoteSticky} aria-hidden="true" />
+            <InlineIcon icon="note-sticky" aria-hidden="true" />
             Nota
           </button>
           {togliVisibile && (
@@ -619,7 +614,7 @@ function EvidenziatoreAttivo({ pagina }: { pagina: string }): ReactNode {
                 data-azione="togli"
                 onClick={togliTutto}
               >
-                <FontAwesomeIcon icon={faEraser} aria-hidden="true" />
+                <InlineIcon icon="eraser" aria-hidden="true" />
                 Togli
               </button>
             </>

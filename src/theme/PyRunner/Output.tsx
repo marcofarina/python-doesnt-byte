@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import clsx from 'clsx';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlay } from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import styles from './styles.module.css';
 import type { LogEntry, RunStatus } from './types';
 
@@ -25,7 +24,7 @@ function formatDuration(ms: number): string {
 export function RunChip({ onRun }: { onRun?: () => void }) {
   const content = (
     <>
-      <FontAwesomeIcon icon={faPlay} aria-hidden="true" />
+      <InlineIcon icon="play" aria-hidden="true" />
       Esegui
     </>
   );

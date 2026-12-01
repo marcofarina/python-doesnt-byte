@@ -14,12 +14,7 @@ import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import { useHistory, useLocation } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faArrowLeft,
-  faArrowRight,
-  faTrophy,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import PyQuest from '@site/src/components/PyQuest';
 import { useWorldData } from '@site/src/components/PyQuest/useWorldData';
 import styles from './gioca.module.css';
@@ -77,7 +72,7 @@ function GiocaInner() {
             : 'Manca il mondo o il livello nell’indirizzo.'}
         </p>
         <Link className={styles.backBtn} to="/pyquest">
-          <FontAwesomeIcon icon={faArrowLeft} /> Vai alla galleria
+          <InlineIcon icon="circle-arrow-left" /> Vai alla galleria
         </Link>
       </div>
     );
@@ -87,7 +82,7 @@ function GiocaInner() {
     <div className={styles.game}>
       <div className={styles.topbar}>
         <Link className={styles.crumb} to="/pyquest">
-          <FontAwesomeIcon icon={faArrowLeft} /> Tutti i livelli
+          <InlineIcon icon="circle-arrow-left" /> Tutti i livelli
         </Link>
         <div className={styles.topbarTitle}>
           <span className={styles.worldName}>{world.title}</span>
@@ -111,20 +106,20 @@ function GiocaInner() {
             {next ? (
               <>
                 <span className={styles.winMsg}>
-                  <FontAwesomeIcon icon={faTrophy} /> Livello superato!
+                  <InlineIcon icon="trophy" /> Livello superato!
                 </span>
                 <button
                   type="button"
                   className={styles.nextBtn}
                   onClick={() => goTo(next.id)}
                 >
-                  Livello successivo <FontAwesomeIcon icon={faArrowRight} />
+                  Livello successivo <InlineIcon icon="circle-arrow-right" />
                 </button>
               </>
             ) : (
               <>
                 <span className={styles.winMsg}>
-                  <FontAwesomeIcon icon={faTrophy} /> Mondo completato — Byte ti
+                  <InlineIcon icon="trophy" /> Mondo completato — Byte ti
                   ringrazia in binario.
                 </span>
                 <Link className={styles.nextBtn} to="/pyquest">

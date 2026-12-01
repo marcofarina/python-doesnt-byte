@@ -29,9 +29,7 @@ import CurriculumIndicator from '@site/src/components/CurriculumIndicator';
 import NavbarIconButton from '@site/src/components/NavbarIconButton';
 import { haProblemi } from '@site/src/components/ZainoStato';
 import { useStatoZaino } from '@site/src/lib/zaino/sincronizza';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHighlighter } from '@fortawesome/free-solid-svg-icons';
-import MugSaucer from '@site/src/icons/mug-saucer.svg';
+import { InlineIcon } from '@site/src/components/Icon';
 
 import styles from './styles.module.css';
 
@@ -123,7 +121,7 @@ export default function NavbarContent(): ReactNode {
                 : 'Il tuo quaderno'
             }
             tooltip="Quaderno"
-            icon={<FontAwesomeIcon icon={faHighlighter} />}
+            icon={<InlineIcon icon="highlighter" />}
             accent="amber"
             pallino={haProblemi(zaino)}
           />
@@ -133,14 +131,14 @@ export default function NavbarContent(): ReactNode {
             rel="noopener noreferrer"
             ariaLabel="Repository GitHub"
             tooltip="GitHub"
-            icon={<FontAwesomeIcon icon={['fab', 'github']} />}
+            icon={<InlineIcon icon="github" />}
             accent="cyan"
           />
           <NavbarIconButton
             to="/support/"
             ariaLabel="Offrimi un caffè"
             tooltip="Offrimi un caffè"
-            icon={<MugSaucer />}
+            icon={<InlineIcon icon="mug-saucer" />}
             accent="amber"
           />
           <NavbarColorModeToggle className={styles.colorModeToggle} />

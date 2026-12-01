@@ -8,7 +8,7 @@
 import React, { type ReactNode } from 'react';
 import Link from '@docusaurus/Link';
 import { useDoc, useDocsVersion } from '@docusaurus/plugin-content-docs/client';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { InlineIcon } from '@site/src/components/Icon';
 import {
   useCurriculum,
   useCurriculumPluginData,
@@ -32,8 +32,8 @@ export default function OffCurriculumBanner(): ReactNode {
       role="note"
       aria-label="Avviso sul percorso"
     >
-      <FontAwesomeIcon
-        icon={['fas', 'circle-info']}
+      <InlineIcon
+        icon="circle-info"
         className={styles.icon}
         aria-hidden="true"
       />

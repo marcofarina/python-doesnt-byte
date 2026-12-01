@@ -64,9 +64,26 @@ export const CATEGORY_META: Record<
 
 export const RELEASES: Release[] = [
   {
+    v: '0.25.0',
+    date: '1 dicembre 2026',
+    latest: true,
+    notes: {
+      content: [
+        'Manuale dell’Archivista, capitolo 3: la lezione «Il valore che non c’è: NULL», che chiude il capitolo.',
+        'Biblioteca dell’Apprendista: l’esercizio «Il registro della Lega Pokémon», assegnato dalla lezione su NULL. Un foglio di calcolo da trasformare in schema relazionale, che prepara il capitolo sulla normalizzazione.',
+      ],
+      fixed: [
+        'Schemi logici: le chiavi esterne sono sottolineate con un tratteggio invece che inclinate. L’inclinazione si notava appena e faceva sovrapporre la chiave esterna all’attributo che la precede (si vedeva nelle lezioni «Le chiavi esterne» e «Il valore NULL»). Un attributo che è sia chiave primaria sia chiave esterna ha tutte e due le linee, continua sopra e tratteggiata sotto, e la lezione «Tradurre entità e associazioni in tabelle» lo spiega in un riquadro.',
+        'Schemi logici: più relazioni di seguito stanno in un solo riquadro, una per riga, invece che in un riquadro ciascuna.',
+      ],
+      cleanup: [
+        'Icone: tutte le icone del sito vengono dalla libreria RB Icons, disegnata per il progetto, al posto di Font Awesome.',
+      ],
+    },
+  },
+  {
     v: '0.24.0',
     date: '19 novembre 2026',
-    latest: true,
     feature: {
       title: 'Il quaderno e lo zaino',
       body: 'Nelle lezioni si può evidenziare il testo con quattro colori e scrivere note che compaiono nella colonna a destra, come i commenti di un documento condiviso. Lo zaino porta quaderno e note su un altro dispositivo, senza account.',

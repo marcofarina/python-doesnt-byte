@@ -1,5 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faScissors } from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import styles from './styles.module.css';
 import type { SqlResultSet } from './types';
 
@@ -40,7 +39,7 @@ export function ResultTable({ result }: { result: SqlResultSet }) {
       <div className={styles.tableMeta}>
         {result.truncated ? (
           <span className={styles.truncatedNote}>
-            <FontAwesomeIcon icon={faScissors} />
+            <InlineIcon icon="scissors" />
             Risultato troncato: mostrate {result.rows.length} righe su{' '}
             {result.totalRows}.
           </span>

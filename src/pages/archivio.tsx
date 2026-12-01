@@ -16,8 +16,7 @@ import { usePluginData } from '@docusaurus/useGlobalData';
 import Layout from '@theme/Layout';
 import CodeBlock from '@theme/CodeBlock';
 import Heading from '@theme/Heading';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBoxArchive } from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 
 import { useMemoria } from '@site/src/lib/memoria';
 
@@ -57,7 +56,7 @@ function Elenco({ nomi }: { nomi: string[] }): ReactNode {
   return (
     <>
       <Heading as="h1" className={styles.titolo}>
-        <FontAwesomeIcon icon={faBoxArchive} className={styles.icona} />
+        <InlineIcon icon="box-archive" className={styles.icona} />
         Archivio
       </Heading>
       <p className={styles.testo}>
@@ -92,7 +91,7 @@ function Vista({ nome, testo }: { nome: string; testo: string }): ReactNode {
     <>
       <div className={styles.barra}>
         <Heading as="h1" className={styles.titolo}>
-          <FontAwesomeIcon icon={faBoxArchive} className={styles.icona} />
+          <InlineIcon icon="box-archive" className={styles.icona} />
           {nome}
         </Heading>
         <div

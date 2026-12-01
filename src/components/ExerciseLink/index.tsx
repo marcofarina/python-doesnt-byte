@@ -9,7 +9,7 @@
  */
 import React, { type ReactNode } from 'react';
 import Link from '@docusaurus/Link';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { InlineIcon } from '@site/src/components/Icon';
 import type { Difficulty } from '@site/src/lib/docResolve';
 
 import styles from './styles.module.css';
@@ -39,11 +39,7 @@ export default function ExerciseLink({
 }: ExerciseLinkProps): ReactNode {
   return (
     <Link to={to} className={styles.card}>
-      <FontAwesomeIcon
-        icon={['fas', 'dumbbell']}
-        className={styles.icon}
-        aria-hidden="true"
-      />
+      <InlineIcon icon="dumbbell" className={styles.icon} aria-hidden="true" />
       <span className={styles.body}>
         <span className={styles.title}>{children}</span>
         {(difficulty || time) && (
@@ -55,15 +51,14 @@ export default function ExerciseLink({
             )}
             {time && (
               <span className={styles.time}>
-                <FontAwesomeIcon icon={['fas', 'clock']} aria-hidden="true" />{' '}
-                {time}
+                <InlineIcon icon="clock" aria-hidden="true" /> {time}
               </span>
             )}
           </span>
         )}
       </span>
-      <FontAwesomeIcon
-        icon={['fas', 'arrow-right']}
+      <InlineIcon
+        icon="circle-arrow-right"
         className={styles.arrow}
         aria-hidden="true"
       />

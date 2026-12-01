@@ -20,14 +20,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faPlay,
-  faPause,
-  faForwardStep,
-  faBackwardStep,
-  faRotateLeft,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import clsx from 'clsx';
 import GameScene from './GameScene';
 import { applyGameEvent, initScene } from './applyEvent';
@@ -189,7 +182,7 @@ export default function GamePlayer({
           aria-label="Torna all’inizio"
           title="Torna all’inizio"
         >
-          <FontAwesomeIcon icon={faRotateLeft} />
+          <InlineIcon icon="circle-arrow-rotate-left" />
         </button>
         <button
           type="button"
@@ -199,7 +192,7 @@ export default function GamePlayer({
           aria-label="Passo indietro"
           title="Passo indietro"
         >
-          <FontAwesomeIcon icon={faBackwardStep} />
+          <InlineIcon icon="backward-step" />
         </button>
         <button
           type="button"
@@ -209,7 +202,7 @@ export default function GamePlayer({
           aria-label={state.playing ? 'Pausa' : 'Riproduci'}
           title={state.playing ? 'Pausa' : 'Riproduci'}
         >
-          <FontAwesomeIcon icon={state.playing ? faPause : faPlay} />
+          <InlineIcon icon={state.playing ? 'pause' : 'play'} />
         </button>
         <button
           type="button"
@@ -219,7 +212,7 @@ export default function GamePlayer({
           aria-label="Passo avanti"
           title="Passo avanti"
         >
-          <FontAwesomeIcon icon={faForwardStep} />
+          <InlineIcon icon="forward-step" />
         </button>
 
         <div className={styles.speed} role="group" aria-label="Velocità">

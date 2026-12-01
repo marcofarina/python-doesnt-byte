@@ -45,17 +45,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import clsx from 'clsx';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faBullseye,
-  faCircleCheck,
-  faCircleExclamation,
-  faKey,
-  faLightbulb,
-  faLock,
-  faTriangleExclamation,
-  type IconDefinition,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon, type IconName } from '@site/src/components/Icon';
 import {
   ChallengeContext,
   RUNNER_DONE_EVENT,
@@ -142,10 +132,10 @@ const GENERIC_NOT_YET = 'Il risultato non è quello che l’esercizio chiede.';
 function describe(
   last: RunnerDoneDetail | null,
   solved: boolean,
-): { tone: Tone; icon: IconDefinition; text: string } {
+): { tone: Tone; icon: IconName; text: string } {
   if (solved) {
     if (!last || last.esito === 'risolto') {
-      return { tone: 'success', icon: faCircleCheck, text: 'Risolto!' };
+      return { tone: 'success', icon: 'circle-check', text: 'Risolto!' };
     }
     // Resta risolto anche se lo studente rompe il codice dopo: lo ha già
     // dimostrato. Ma l'ultima esecuzione gliela diciamo com'è.
@@ -154,27 +144,27 @@ function describe(
     else if (last.messaggio) why = `non passa il controllo. ${last.messaggio}`;
     return {
       tone: 'success',
-      icon: faCircleCheck,
+      icon: 'circle-check',
       text: `Risolto. L’ultima esecuzione però ${why}`,
     };
   }
   if (!last) {
     return {
       tone: 'idle',
-      icon: faBullseye,
+      icon: 'bullseye',
       text: 'Esercizio: quando esegui il codice, viene controllato.',
     };
   }
   if (last.esito === 'errore') {
     return {
       tone: 'error',
-      icon: faTriangleExclamation,
+      icon: 'triangle-exclamation',
       text: 'Il codice si è fermato con un errore: leggi il messaggio nell’output.',
     };
   }
   return {
     tone: 'pending',
-    icon: faCircleExclamation,
+    icon: 'circle-exclamation',
     text: `Non ancora. ${last.messaggio ?? GENERIC_NOT_YET}`,
   };
 }
@@ -293,7 +283,7 @@ export default function Challenge({ children }: ChallengeProps): ReactNode {
             role="status"
             aria-live="polite"
           >
-            <FontAwesomeIcon
+            <InlineIcon
               icon={status.icon}
               className={styles.statusIcon}
               aria-hidden="true"
@@ -317,8 +307,8 @@ export default function Challenge({ children }: ChallengeProps): ReactNode {
                       : 'Si sblocca con un tentativo non riuscito'
                   }
                 >
-                  <FontAwesomeIcon
-                    icon={canOpenHint ? faLightbulb : faLock}
+                  <InlineIcon
+                    icon={canOpenHint ? 'lightbulb' : 'lock'}
                     aria-hidden="true"
                   />
                   {`Suggerimento ${hintsOpen + 1}/${hints.length}`}
@@ -337,7 +327,7 @@ export default function Challenge({ children }: ChallengeProps): ReactNode {
                   aria-expanded={answerOpen}
                   aria-controls={answerOpen ? answerId : undefined}
                 >
-                  <FontAwesomeIcon icon={faKey} aria-hidden="true" />
+                  <InlineIcon icon="key" aria-hidden="true" />
                   {answerOpen ? 'Nascondi soluzione' : 'Mostra soluzione'}
                 </button>
               )}
@@ -356,7 +346,7 @@ export default function Challenge({ children }: ChallengeProps): ReactNode {
                   className={clsx(styles.panel, styles.hint)}
                 >
                   <span className={styles.panelLabel}>
-                    <FontAwesomeIcon icon={faLightbulb} aria-hidden="true" />
+                    <InlineIcon icon="lightbulb" aria-hidden="true" />
                     {`Suggerimento ${i + 1}`}
                   </span>
                   <div className={styles.panelBody}>{hint}</div>
@@ -370,7 +360,7 @@ export default function Challenge({ children }: ChallengeProps): ReactNode {
               aria-label="Commento all’esercizio risolto"
             >
               <span className={styles.panelLabel}>
-                <FontAwesomeIcon icon={faCircleCheck} aria-hidden="true" />
+                <InlineIcon icon="circle-check" aria-hidden="true" />
                 Risolto
               </span>
               <div className={styles.panelBody}>{keyed(solvedParts)}</div>
@@ -383,7 +373,7 @@ export default function Challenge({ children }: ChallengeProps): ReactNode {
               aria-label="Soluzione"
             >
               <span className={styles.panelLabel}>
-                <FontAwesomeIcon icon={faKey} aria-hidden="true" />
+                <InlineIcon icon="key" aria-hidden="true" />
                 Soluzione
               </span>
               <div className={styles.panelBody}>{keyed(answerParts)}</div>
