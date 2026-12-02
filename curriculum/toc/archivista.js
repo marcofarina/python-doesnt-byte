@@ -43,4 +43,10 @@ module.exports = [
       'il-valore-null',
     ],
   },
+  {
+    type: 'category',
+    label: '4 · Normalizzare',
+    customProps: { capitolo: 4 },
+    items: ['le-anomalie'],
+  },
 ];

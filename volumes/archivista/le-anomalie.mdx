@@ -1,0 +1,281 @@
+---
+title: Le anomalie
+sidebar_position: 16
+description: Una relazione può rispettare tutte le regole del modello relazionale e avere lo stesso le anomalie di aggiornamento, inserimento e cancellazione. Lo vediamo sulla pagella di fine anno di Hogwarts, dove il DBMS ne rifiuta una sola, e cerchiamo che cosa hanno in comune le colonne che le causano.
+database: archivista/pagella
+---
+
+# Le anomalie
+
+<Epigraph author="Jack Swigert, Apollo 13 (1970)">
+
+Okay, Houston, we've had a problem here.
+
+</Epigraph>
+
+Con la [lezione precedente](./il-valore-null.mdx) il modello di Hogwarts è diventato uno schema relazionale, e il capitolo 3 ha fissato le regole che una relazione rispetta: un valore solo in ogni cella, una chiave primaria che distingue ogni riga dalle altre, celle vuote solo dove il modello le ammette. Le anomalie di aggiornamento, inserimento e cancellazione le abbiamo incontrate nel capitolo 1, nei file JSON del registro dei punti, dove nessuna regola controllava i dati. Viene naturale pensare che uno schema rispettoso delle regole del capitolo 3 non abbia più quelle anomalie. In questa lezione prendiamo una relazione che rispetta tutte quelle regole e ha lo stesso le tre anomalie, e vediamo che il DBMS ne ferma una sola.
+
+:::prereq
+
+- Le anomalie di aggiornamento, inserimento e cancellazione (lezione "[La stessa informazione scritta due volte](./stessa-informazione-due-volte.mdx)")
+- Relazione, valore atomico e chiave primaria (lezione "[Il modello relazionale](./il-modello-relazionale.mdx)")
+- La casa come colonna della tabella `studente` e Corvonero sparita con Padma (lezione "[Entità e attributi](./entita-e-attributi.mdx)")
+- `NULL`, il testo vuoto e il vincolo che vieta `NULL` in una colonna ([lezione precedente](./il-valore-null.mdx))
+
+:::
+
+:::learn
+
+- Riconoscere le anomalie di aggiornamento, inserimento e cancellazione in una relazione che rispetta le regole del modello relazionale
+- Dire quale delle tre anomalie il DBMS segnala con un errore e quali lascia passare senza avvisi
+- Contare in quante righe è scritto un fatto, e quindi quante righe deve modificare un aggiornamento
+- Trovare le colonne che causano le anomalie, chiedendosi se per conoscerne il valore serve tutta la chiave
+
+:::
+
+## Una pagella in regola
+
+Immaginiamo che la professoressa McGonagall voglia stampare le pagelle di fine anno, e che qualcuno raccolga in una relazione sola tutto ciò che serve per stamparle: lo studente con il suo anno di corso e la sua casa, i colori e l'animale della casa per l'intestazione, e una riga per ogni voto, con la materia e il professore che la insegna. Lo schema della relazione è questo:
+
+<Schema def="pagella([studente], anno, casa, colori_casa, animale_casa, [materia], professore, voto)" />
+
+Il blocco qui sotto mostra la relazione `pagella`: nove studenti, quattro materie, 36 righe. I voti vanno da 1 a 10, come nelle pagelle delle scuole italiane.
+
+```sql live dataset=archivista/pagella hideQuery
+SELECT * FROM pagella;
+```
+
+Prima di cercare difetti, controlliamo la relazione `pagella` con le regole del capitolo 3. Ogni cella contiene un valore solo: un nome, una materia, un voto. La chiave primaria è la coppia `studente`, `materia`. Uno studente ha un voto solo in ogni materia, quindi la coppia non si ripete in nessuna riga; nessuno dei due attributi, da solo, distingue le righe, perché ogni studente compare in quattro righe e ogni materia in nove. Nessuna cella è vuota. Il foglio di calcolo con cui, nella lezione "Il modello relazionale", McGonagall teneva il registro dei punti aveva celle unite, i corsi di uno studente nella stessa cella, una riga vuota e una riga di totale: la relazione `pagella` non ha nessuno di quei difetti. Per il capitolo 3 è una relazione in regola.
+
+La relazione `pagella` contiene però delle ripetizioni. La casa di Harry, `Grifondoro`, compare in quattro righe, una per materia. Nella lezione "Il modello relazionale" il valore `Grifondoro` ripetuto nelle righe di quattro studenti non era una ridondanza, perché ogni riga registrava la casa di uno studente diverso. Qui le quattro righe sono tutte di Harry, e registrano quattro volte lo stesso fatto: Harry è di Grifondoro. Nelle prossime tre sezioni facciamo sulla pagella tre operazioni ordinarie: una correzione, un inserimento e una cancellazione.
+
+## Una correzione a metà
+
+Immaginiamo che, mentre registra il voto di Erbologia, qualcuno modifichi per sbaglio anche la casa di Neville e scriva `Tassofrasso`, solo nella riga di Erbologia. Il blocco qui sotto contiene due istruzioni. La prima modifica una riga che esiste già, e si legge così: aggiorna (`UPDATE`) la relazione `pagella` impostando (`SET`) la casa a `Tassofrasso`, solo nella riga in cui lo studente è `Neville Longbottom` e la materia è `Erbologia`. La seconda istruzione elenca le case che compaiono nelle righe di Neville, ogni casa una volta sola. Le istruzioni che modificano i dati le vedremo nel capitolo 10; qui basta leggerle come frasi. Prima di eseguire il blocco, prova a prevedere se il DBMS accetta la modifica, e quante case elenca la seconda istruzione.
+
+```sql live dataset=archivista/pagella title="La casa di Neville in una riga sola"
+UPDATE pagella SET casa = 'Tassofrasso'
+WHERE studente = 'Neville Longbottom' AND materia = 'Erbologia';
+SELECT DISTINCT casa FROM pagella
+WHERE studente = 'Neville Longbottom';
+```
+
+<Spoiler block>
+
+Il DBMS accetta la modifica e segnala una riga modificata. La seconda istruzione elenca due case, Grifondoro e Tassofrasso: secondo la pagella, Neville appartiene a due case.
+
+</Spoiler>
+
+È l'anomalia di aggiornamento del capitolo 1, con lo stesso errore: anche nel registro dei punti la casa di Neville era stata scritta `Tassofrasso`. Questa volta però l'errore è entrato in un database con una chiave primaria, e nessun vincolo è stato violato: la riga di Erbologia ha ancora un valore per cella, la coppia `Neville Longbottom`, `Erbologia` è ancora unica, nessuna cella è vuota. Il disaccordo è fra la riga di Erbologia e le altre tre righe di Neville, e nessuna delle quattro righe, presa da sola, viola una regola. Nel pannello "Database" della colonna di destra la riga modificata è evidenziata.
+
+Quante righe deve aggiornare una correzione dipende da quante volte la pagella ripete il fatto da correggere. La casa di uno studente è scritta in quattro righe, una per materia. I colori di una casa sono scritti nelle righe di tutti i suoi studenti, per tutte le materie. Il blocco qui sotto si legge: conta (`count`) le righe della relazione `pagella` in cui i colori della casa sono `rosso e oro`. Come si conta lo vedremo nel capitolo 8, quello sull'aggregazione. Nella lezione "Entità e attributi" la tabella `studente` scriveva i colori di Grifondoro sei volte, una per studente. Prima di eseguire il blocco, prova a prevedere quante volte li scrive la pagella.
+
+```sql live dataset=archivista/pagella title="Quante volte è scritto rosso e oro"
+SELECT count(*) FROM pagella
+WHERE colori_casa = 'rosso e oro';
+```
+
+Il conteggio dà <Spoiler>24 righe: sei studenti di Grifondoro per quattro materie</Spoiler>. Per cambiare i colori di Grifondoro bisognerebbe aggiornare 24 righe, e una riga dimenticata basterebbe a dare alla casa due coppie di colori. Con una materia in più nella pagella, le righe da aggiornare diventerebbero 30.
+
+## Una materia senza voti
+
+Supponiamo ora che la pagella debba riportare anche Difesa contro le Arti Oscure, con il suo professore, Quirrell, prima che arrivino i voti di quella materia. Il blocco qui sotto si legge: inserisci nella relazione `pagella`, nelle colonne `materia` e `professore`, i valori `Difesa contro le Arti Oscure` e `Quirrell`. Le altre colonne restano vuote, perché uno studente e un voto ancora non ci sono. Prima di eseguire il blocco, prova a prevedere che cosa fa il DBMS.
+
+```sql live dataset=archivista/pagella title="Difesa contro le Arti Oscure senza voti"
+INSERT INTO pagella (materia, professore)
+VALUES ('Difesa contro le Arti Oscure', 'Quirrell');
+```
+
+<Spoiler block>
+
+Il DBMS rifiuta l'inserimento con il messaggio `NOT NULL constraint failed: pagella.studente`: la colonna `studente` non ammette `NULL`, e la riga la lascerebbe vuota. Il messaggio nomina solo `studente`, la prima colonna vuota che SQLite controlla, ma nessuna colonna della pagella ammette `NULL`.
+
+</Spoiler>
+
+Nel capitolo 1 Lupin entrava nel registro dei punti con un'assegnazione finta, e il file JSON la accettava senza segnalare niente. Qui il DBMS rifiuta un dato vero: nella lezione "[Identificare senza ambiguità: le chiavi](./le-chiavi.mdx)" abbiamo chiamato rifiuto questo modo di fallire, e silenzio l'altro. Il fatto che volevamo registrare, però, resta fuori dalla pagella. Che Quirrell insegni Difesa contro le Arti Oscure è un'informazione sulla materia, e la pagella può scriverla solo dentro la riga del voto di uno studente: finché nessuno ha un voto in Difesa, per la pagella la materia non esiste.
+
+Il rifiuto del DBMS non impedisce a chi registra i dati di inventare la riga che manca. Il blocco qui sotto ripete l'inserimento senza elencare le colonne, e si legge: inserisci nella relazione `pagella` questi valori, uno per colonna, nell'ordine dello schema. Al posto dello studente, della casa, dei colori e dell'animale c'è un testo vuoto, al posto dell'anno e del voto uno zero. È l'assegnazione finta di Lupin, trasferita nella pagella. Prima di eseguire il blocco, prova a prevedere se il DBMS la accetta.
+
+```sql live dataset=archivista/pagella title="Una riga finta per Difesa"
+INSERT INTO pagella
+VALUES ('', 0, '', '', '', 'Difesa contro le Arti Oscure', 'Quirrell', 0);
+```
+
+<Spoiler block>
+
+Il DBMS accetta la riga e segnala una riga modificata. Il testo vuoto non è `NULL`, come abbiamo visto nella lezione precedente: è un valore del dominio, e il vincolo che vieta le celle vuote non lo ferma. La pagella contiene adesso uno studente senza nome, con zero in Difesa contro le Arti Oscure.
+
+</Spoiler>
+
+Ogni programma che stampa le pagelle dovrebbe sapere che quella riga non è un voto, come ogni programma del capitolo 1 doveva riconoscere e scartare l'assegnazione finta. Un programma che calcola la media dei voti di Difesa e non conosce quella riga conta anche lo zero. Il vincolo ha fermato la cella vuota, non la riga finta.
+
+## Padma, di nuovo
+
+Per la cancellazione, immaginiamo che i quattro voti di Padma Patil siano sbagliati, e che vadano cancellati per essere inseriti di nuovo dopo un controllo. Il blocco qui sotto contiene due istruzioni: cancella (`DELETE`) dalla relazione `pagella` le righe in cui lo studente è `Padma Patil`; poi elenca casa, colori e animale che compaiono nella pagella, ogni combinazione una volta sola. Nella lezione "Entità e attributi" un'istruzione simile cancellava Padma dalla tabella `studente`; qui cancella soltanto i suoi voti. Prima di eseguire il blocco, prova a prevedere quante case elenca la seconda istruzione.
+
+```sql live dataset=archivista/pagella title="La pagella senza i voti di Padma"
+DELETE FROM pagella WHERE studente = 'Padma Patil';
+SELECT DISTINCT casa, colori_casa, animale_casa FROM pagella;
+```
+
+<Spoiler block>
+
+Il DBMS cancella quattro righe, e la seconda istruzione elenca tre case: Grifondoro, Serpeverde e Tassofrasso. Corvonero è sparita, con i colori blu e bronzo e l'aquila, perché Padma era l'unica studentessa di Corvonero nella pagella.
+
+</Spoiler>
+
+È la terza volta che una cancellazione legata a Padma porta via qualcos'altro: nel capitolo 1 era sparito Flitwick, nel capitolo 2 Corvonero. Questa volta il danno è più esteso, perché l'istruzione non ha cancellato una studentessa ma i suoi voti, e con i voti è sparita anche Padma. Nella pagella nessun'altra riga registra che Padma Patil è una studentessa del primo anno di Corvonero: uno studente esiste solo accanto a un suo voto, e togliere i voti vuol dire togliere lo studente. Il DBMS non ha segnalato niente. Nel pannello "Database" le quattro righe di Padma compaiono segnate come tolte.
+
+## Che cosa hanno in comune
+
+Mettiamo in fila le tre operazioni:
+
+| Operazione                                | Che cosa ha fatto il DBMS    | Che cosa è andato storto                     | Colonne coinvolte                             |
+| ----------------------------------------- | ---------------------------- | -------------------------------------------- | --------------------------------------------- |
+| Correggere la casa di Neville in una riga | ha eseguito la modifica      | Neville ha due case                          | `casa`                                        |
+| Inserire Difesa contro le Arti Oscure     | ha rifiutato la riga         | la materia e il suo professore restano fuori | `professore`                                  |
+| Cancellare i voti di Padma                | ha eseguito la cancellazione | spariscono Padma e Corvonero                 | `anno`, `casa`, `colori_casa`, `animale_casa` |
+
+Una sola delle tre operazioni è finita con un errore, e anche in quel caso la materia non è stata registrata. Le altre due operazioni il DBMS le ha eseguite come qualunque istruzione corretta.
+
+:::warning[Accettata dal DBMS non vuol dire corretta]
+
+Uno schema su cui il DBMS non segnala errori sembra uno schema corretto. I vincoli della pagella, però, controllano ogni riga presa da sola: un valore in ogni cella, nessuna cella vuota, nessuna coppia di studente e materia ripetuta. Un'anomalia riguarda invece un fatto scritto in più righe, come la casa di Neville, oppure un fatto che si può scrivere solo dentro la riga di qualcos'altro, come Corvonero dentro i voti di Padma. Un vincolo che guarda una riga alla volta non vede nessuna delle due situazioni.
+
+:::
+
+Per capire perché le colonne coinvolte sono proprio quelle, prendiamo ogni colonna che non fa parte della chiave e chiediamoci che cosa serve sapere per conoscerne il valore in una riga.
+
+| Colonna                       | Per conoscerla basta              |
+| ----------------------------- | --------------------------------- |
+| `voto`                        | lo studente e la materia, insieme |
+| `anno`, `casa`                | lo studente                       |
+| `professore`                  | la materia                        |
+| `colori_casa`, `animale_casa` | la casa                           |
+
+Il voto di una riga richiede tutta la chiave: Neville ha 10 in Erbologia e 4 in Pozioni, e in Erbologia gli studenti hanno voti diversi. Per l'anno e la casa basta lo studente, cioè una parte della chiave: Neville è di Grifondoro in qualunque materia. Per il professore basta la materia, l'altra parte della chiave: in una pagella di fine anno ogni materia ha il suo professore, e Pozioni la insegna Piton qualunque sia lo studente. Per i colori e l'animale basta la casa, una colonna che della chiave non fa nemmeno parte.
+
+Tutte le colonne coinvolte nelle anomalie compaiono nelle ultime tre righe della tabella. La colonna `voto`, l'unica che richiede tutta la chiave, non compare in nessuna anomalia. Ogni colonna delle ultime tre righe registra un fatto su una cosa sola, lo studente, la materia o la casa, e la pagella ripete quel fatto in ogni riga in cui la cosa compare. Nel capitolo 1 la causa delle tre anomalie era "una riga che contiene informazioni su cose diverse". Adesso abbiamo una domanda da fare a ogni colonna dello schema, prima che le anomalie compaiano nei dati: per conoscerne il valore serve tutta la chiave? Le prossime lezioni trasformano questa domanda in una definizione, e poi in un metodo.
+
+:::nutshell
+
+- Una relazione può rispettare tutte le regole del modello relazionale, con un valore per cella, una chiave primaria e nessuna cella vuota, e avere lo stesso le anomalie di aggiornamento, inserimento e cancellazione.
+- Nella pagella la casa di uno studente è scritta in quattro righe e i colori di Grifondoro in 24. Una correzione fatta in una riga sola lascia la relazione in contraddizione, senza errori.
+- Una materia senza voti non si può inserire: il DBMS rifiuta la riga con le colonne vuote, ma il fatto resta senza posto, e una riga finta con testi vuoti passa.
+- Cancellare i voti dell'unica studentessa di Corvonero cancella anche la casa, con i suoi colori e il suo animale, e la studentessa stessa.
+- I vincoli controllano le righe una per una: delle tre anomalie, solo quella di inserimento finisce con un errore.
+- Le colonne coinvolte sono quelle che non richiedono tutta la chiave: per conoscerle basta una parte della chiave, come lo studente o la materia, oppure un'altra colonna, come la casa.
+
+:::
+
+<QuizDeck>
+
+<Quiz>
+  <QuizQuestion>
+    Immaginiamo la relazione iscrizione_club(<u>studente</u>, <u>club</u>, aula), in cui ogni iscrizione riporta anche l'aula in cui si riunisce il club. Nasce un club nuovo, che ha già un'aula ma nessun iscritto. Che cosa succede quando si prova a registrarlo?
+  </QuizQuestion>
+
+  <QuizOption>
+    Un'anomalia di aggiornamento, perché l'aula del club va scritta in più righe.
+    <QuizFeedback>
+      L'aula sarà scritta in più righe quando il club avrà degli iscritti, e cambiarla vorrà dire aggiornarle tutte. Il club nuovo, però, non ha ancora nessuna riga: il problema è crearne la prima.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    Un'anomalia di inserimento: il club e la sua aula non hanno posto finché nessuno si iscrive.
+    <QuizFeedback>
+      Esatto. È il caso di Difesa contro le Arti Oscure nella pagella: una riga senza studente lascia vuota una colonna della chiave primaria, e l'unica alternativa è inventare un iscritto.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Un'anomalia di cancellazione, perché il club non ha righe.
+    <QuizFeedback>
+      L'anomalia di cancellazione riguarda ciò che si perde togliendo una riga. Nella relazione `iscrizione_club` comparirà quando l'ultimo iscritto lascerà il club, e con la sua riga sparirà anche l'aula.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Nessuna anomalia: la relazione ha una chiave primaria e un valore per cella.
+    <QuizFeedback>
+      Anche la pagella aveva una chiave primaria e un valore per cella, e le tre anomalie c'erano lo stesso. Qui l'aula è un fatto sul club, scritto nella riga di un'iscrizione.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    Delle tre operazioni fatte sulla pagella in questa lezione, quale ha rifiutato il DBMS?
+  </QuizQuestion>
+
+  <QuizOption>
+    La correzione della casa di Neville, perché Neville sarebbe finito in due case.
+    <QuizFeedback>
+      Il DBMS controlla la riga modificata: un valore per cella, nessuna cella vuota, la coppia `Neville Longbottom`, `Erbologia` ancora unica. Due case per lo stesso studente non violano nessun vincolo della pagella.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    L'inserimento di Difesa contro le Arti Oscure senza voti, perché lasciava vuota la colonna `studente`, che non ammette `NULL`.
+    <QuizFeedback>
+      Esatto. Il messaggio è `NOT NULL constraint failed: pagella.studente`. La riga finta con un testo vuoto al posto dello studente, invece, il DBMS l'ha accettata.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    La cancellazione dei voti di Padma, perché toglieva l'ultima riga di Corvonero.
+    <QuizFeedback>
+      Il DBMS ha cancellato le quattro righe senza segnalare niente. Che Corvonero debba restare una casa di Hogwarts non è scritto in nessun vincolo della pagella.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Nessuna: il DBMS esegue tutte le istruzioni scritte correttamente.
+    <QuizFeedback>
+      L'inserimento era scritto correttamente, e il DBMS l'ha rifiutato lo stesso: la riga lasciava vuote colonne che non ammettono `NULL`.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    Immaginiamo che nella pagella il nome del professore di Pozioni vada corretto. Quante righe bisogna aggiornare?
+  </QuizQuestion>
+
+  <QuizOption>
+    Una.
+    <QuizFeedback>
+      Basterebbe una riga se le materie avessero una relazione propria, con una riga per materia. Nella pagella il professore è scritto in ogni riga di Pozioni.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Quattro.
+    <QuizFeedback>
+      Quattro sono le materie, e quattro le righe di ogni studente. Il professore di Pozioni è scritto nelle righe di Pozioni, una per ogni studente.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    Nove.
+    <QuizFeedback>
+      Esatto: una riga di Pozioni per ognuno dei nove studenti. Ogni studente in più aggiunge una riga da aggiornare.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Tutte e 36.
+    <QuizFeedback>
+      Il nome di Piton compare solo nelle righe di Pozioni. Le righe delle altre materie riportano gli altri tre professori.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+</QuizDeck>
+
+:::tip[La prossima lezione]
+
+"Per conoscere la casa basta lo studente" è un'affermazione sul dominio di Hogwarts, non soltanto sui dati della pagella. La prossima lezione, "Le dipendenze funzionali", le dà un nome e una notazione, e la mette alla prova sui dati: i dati possono smentire un'affermazione come questa, ma non possono dimostrarla.
+
+:::
