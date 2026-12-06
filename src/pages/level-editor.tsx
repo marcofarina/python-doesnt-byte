@@ -19,15 +19,7 @@ import Head from '@docusaurus/Head';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faPenRuler,
-  faPlus,
-  faTrash,
-  faCopy,
-  faFileImport,
-  faRobot,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import clsx from 'clsx';
 import type { CSSProperties } from 'react';
 import PyQuest from '@site/src/components/PyQuest';
@@ -464,19 +456,19 @@ function EditableGrid({
           }}
         >
           {isGoal && (
-            <FontAwesomeIcon
+            <InlineIcon
               icon={GOAL_ICON}
               className={clsx(styles.mark, styles.markGoal)}
             />
           )}
           {resource && (
-            <FontAwesomeIcon
+            <InlineIcon
               icon={resourceVisual(resource.kind).icon}
               className={clsx(styles.mark, styles.markResource)}
             />
           )}
           {enemy && (
-            <FontAwesomeIcon
+            <InlineIcon
               icon={enemyVisual(enemy.kind).icon}
               className={clsx(styles.mark, styles.markEnemy)}
             />
@@ -488,7 +480,7 @@ function EditableGrid({
                 transform: `rotate(${FACING_DEG[draft.hero.facing]}deg)`,
               }}
             >
-              <FontAwesomeIcon icon={faRobot} />
+              <InlineIcon icon="robot" />
             </span>
           )}
         </button>,
@@ -909,7 +901,7 @@ function LevelEditorInner() {
               className={styles.addBtn}
               onClick={() => patch({ win: [...draft.win, { type: 'reach' }] })}
             >
-              <FontAwesomeIcon icon={faPlus} /> Condizione
+              <InlineIcon icon="circle-plus" /> Condizione
             </button>
           </div>
           {draft.win.map((cond, i) => (
@@ -1017,7 +1009,7 @@ function LevelEditorInner() {
                 aria-label="Rimuovi condizione"
                 onClick={() => patch({ win: removeAt(draft.win, i) })}
               >
-                <FontAwesomeIcon icon={faTrash} />
+                <InlineIcon icon="trash-can" />
               </button>
             </div>
           ))}
@@ -1089,7 +1081,7 @@ function LevelEditorInner() {
                   aria-label="Rimuovi nemico"
                   onClick={() => patch({ enemies: removeAt(draft.enemies, i) })}
                 >
-                  <FontAwesomeIcon icon={faTrash} />
+                  <InlineIcon icon="trash-can" />
                 </button>
               </div>
             ))}
@@ -1131,7 +1123,7 @@ function LevelEditorInner() {
                     patch({ resources: removeAt(draft.resources, i) })
                   }
                 >
-                  <FontAwesomeIcon icon={faTrash} />
+                  <InlineIcon icon="trash-can" />
                 </button>
               </div>
             ))}
@@ -1149,7 +1141,7 @@ function LevelEditorInner() {
                 className={styles.addBtn}
                 onClick={() => patch({ hints: [...draft.hints, ''] })}
               >
-                <FontAwesomeIcon icon={faPlus} /> Suggerimento
+                <InlineIcon icon="circle-plus" /> Suggerimento
               </button>
             )}
           </div>
@@ -1171,7 +1163,7 @@ function LevelEditorInner() {
                   aria-label="Rimuovi suggerimento"
                   onClick={() => patch({ hints: removeAt(draft.hints, i) })}
                 >
-                  <FontAwesomeIcon icon={faTrash} />
+                  <InlineIcon icon="trash-can" />
                 </button>
               )}
             </div>
@@ -1211,7 +1203,7 @@ function LevelEditorInner() {
               className={styles.addBtn}
               onClick={handleCopy}
             >
-              <FontAwesomeIcon icon={faCopy} /> {copied ? 'Copiato!' : 'Copia'}
+              <InlineIcon icon="copy" /> {copied ? 'Copiato!' : 'Copia'}
             </button>
           </div>
           <p className={styles.hint}>
@@ -1236,7 +1228,7 @@ function LevelEditorInner() {
               className={styles.addBtn}
               onClick={handleImport}
             >
-              <FontAwesomeIcon icon={faFileImport} /> Importa
+              <InlineIcon icon="file-import" /> Importa
             </button>
           </div>
           {importError && <p className={styles.importError}>{importError}</p>}
@@ -1267,8 +1259,8 @@ export default function LevelEditorPage(): JSX.Element {
       <main className={styles.page}>
         <div className={styles.header}>
           <Heading as="h1">
-            <FontAwesomeIcon icon={faPenRuler} className={styles.headerIcon} />{' '}
-            Editor livelli PyQuest
+            <InlineIcon icon="pen-ruler" className={styles.headerIcon} /> Editor
+            livelli PyQuest
           </Heading>
           <p>
             Strumento interno d’autore. Disegna la mappa, riempi i metadati,

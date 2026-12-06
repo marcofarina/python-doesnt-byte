@@ -17,7 +17,6 @@ import {
 } from '@site/src/lib/atmosphericTheme';
 import { V4V_LINKS } from '@site/src/lib/v4vData';
 import { CONTACT_MAILTO } from '@site/src/lib/site';
-import MugSaucer from '@site/src/icons/mug-saucer.svg';
 
 const FOOT_VOLUMES = [
   { n: 'Vol. 1', label: 'Manuale del Programmatore', to: '/programmatore' },
@@ -344,7 +343,7 @@ function PayLogo({
 /* Credito "costruito con": icona + nome, allineati al centro così l'icona non
    balla rispetto al testo mono. Con `href` è un link allo strumento; senza, è
    testo semplice (es. "amore"). L'icona può essere un SVG (img) o un nodo React
-   (es. il cuore di Font Awesome). */
+   (es. un’icona RB). */
 function ToolCredit({
   T,
   label,
@@ -739,7 +738,7 @@ function FooterInner({ T, mobile }: { T: AtmosphericTheme; mobile: boolean }) {
               <Icon name="envelope" size={17} color="currentColor" />
             </SocialBtn>
             <SocialBtn T={T} to="/support/" label="Offrimi un caffè">
-              <MugSaucer style={{ width: 18, height: 16 }} />
+              <Icon name="mug-saucer" size={17} color="currentColor" />
             </SocialBtn>
           </div>
         </div>

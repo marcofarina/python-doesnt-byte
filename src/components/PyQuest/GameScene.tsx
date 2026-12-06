@@ -16,7 +16,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { InlineIcon } from '@site/src/components/Icon';
 import clsx from 'clsx';
 import type { CSSProperties } from 'react';
 import {
@@ -125,7 +125,7 @@ export default function GameScene({
             className={styles.goal}
             style={cellVars(level.goal.x, level.goal.y)}
           >
-            <FontAwesomeIcon icon={GOAL_ICON} />
+            <InlineIcon icon={GOAL_ICON} />
           </div>
         )}
 
@@ -141,7 +141,7 @@ export default function GameScene({
               aria-label={r.collected ? undefined : v.label}
               aria-hidden={r.collected || undefined}
             >
-              <FontAwesomeIcon icon={v.icon} />
+              <InlineIcon icon={v.icon} />
             </div>
           );
         })}
@@ -157,7 +157,7 @@ export default function GameScene({
               aria-label={e.alive ? `${v.label}, ${e.hp} PV` : undefined}
               aria-hidden={!e.alive || undefined}
             >
-              <FontAwesomeIcon icon={v.icon} />
+              <InlineIcon icon={v.icon} />
               {e.alive && e.hp > 0 && (
                 <span className={styles.enemyPips} aria-hidden="true">
                   {Array.from({ length: e.hp }).map((_, i) => (
@@ -209,7 +209,7 @@ export default function GameScene({
       <div className={styles.hud}>
         <div className={styles.hp} aria-label={`${scene.hero.hp} punti vita`}>
           {Array.from({ length: Math.max(scene.hero.hp, 0) }).map((_, i) => (
-            <FontAwesomeIcon key={i} icon={HP_ICON} className={styles.hpPip} />
+            <InlineIcon key={i} icon={HP_ICON} className={styles.hpPip} />
           ))}
         </div>
         <div className={styles.inventory}>
@@ -217,7 +217,7 @@ export default function GameScene({
             const v = resourceVisual(kind);
             return (
               <span key={kind} className={styles.invChip}>
-                <FontAwesomeIcon icon={v.icon} /> {n}
+                <InlineIcon icon={v.icon} /> {n}
               </span>
             );
           })}

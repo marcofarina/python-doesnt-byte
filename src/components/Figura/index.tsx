@@ -16,16 +16,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faBackwardStep,
-  faCompress,
-  faExpand,
-  faForwardStep,
-  faPause,
-  faPlay,
-  faRotateLeft,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import {
   durataPasso,
   indiceRivela,
@@ -545,6 +536,7 @@ export default function Figura({
     <figure
       ref={radice}
       className={styles.figura}
+      data-quaderno-escludi
       data-figura={idFigura}
       data-figura-passo={poster.passo + 1}
       data-figura-fase={poster.fase}
@@ -599,10 +591,10 @@ export default function Figura({
               onClick={playPausa}
               aria-label={inCorsa ? 'Pausa' : 'Riproduci'}
             >
-              <FontAwesomeIcon icon={inCorsa ? faPause : faPlay} />
+              <InlineIcon icon={inCorsa ? 'pause' : 'play'} />
             </button>
             <button type="button" onClick={riavvia} aria-label="Ricomincia">
-              <FontAwesomeIcon icon={faRotateLeft} />
+              <InlineIcon icon="circle-arrow-rotate-left" />
             </button>
             <button
               type="button"
@@ -610,7 +602,7 @@ export default function Figura({
               aria-label="Passo precedente"
               disabled={ui.passo === 0 && ui.completo}
             >
-              <FontAwesomeIcon icon={faBackwardStep} />
+              <InlineIcon icon="backward-step" />
             </button>
             <span className={styles.contatore} aria-hidden>
               {ui.passo + 1} / {totale}
@@ -624,7 +616,7 @@ export default function Figura({
               className={styles.avanti}
             >
               <span aria-hidden>Avanti</span>
-              <FontAwesomeIcon icon={faForwardStep} />
+              <InlineIcon icon="forward-step" />
             </button>
             <button
               type="button"
@@ -634,7 +626,7 @@ export default function Figura({
               }
               className={styles.lim}
             >
-              <FontAwesomeIcon icon={schermoIntero ? faCompress : faExpand} />
+              <InlineIcon icon={schermoIntero ? 'compress' : 'expand'} />
             </button>
           </div>
         )}

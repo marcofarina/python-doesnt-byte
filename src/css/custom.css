@@ -103,9 +103,65 @@ html[data-theme='light'] {
   --py-def: #393a34;
   --py-op: #393a34;
   --py-id: #393a34;
+
+  /* Tooltip delle icone della navbar (NavbarIconButton, ColorModeToggle):
+     fondo chiaro in tema chiaro, scuro in tema scuro, un colore per pulsante.
+     --tt-<colore>: testo; -bg: fondo; -border: bordo e freccia; -glow: alone.
+     Il testo resta ≥ 4.5:1 sul suo fondo (WCAG 1.4.3), il bordo ≥ 3:1 sul
+     fondo della navbar (1.4.11). */
+  --tt-giallo: #854d0e;
+  --tt-giallo-bg: #fefce8;
+  --tt-giallo-border: #a16207;
+  --tt-giallo-glow: rgba(202, 138, 4, 0.25);
+  --tt-verde: #065f46;
+  --tt-verde-bg: #ecfdf5;
+  --tt-verde-border: #059669;
+  --tt-verde-glow: rgba(16, 185, 129, 0.25);
+  --tt-viola: #6d28d9;
+  --tt-viola-bg: #f5f3ff;
+  --tt-viola-border: #8b5cf6;
+  --tt-viola-glow: rgba(139, 92, 246, 0.25);
+  --tt-arancio: #9a3412;
+  --tt-arancio-bg: #fff7ed;
+  --tt-arancio-border: #ea580c;
+  --tt-arancio-glow: rgba(249, 115, 22, 0.25);
+  --tt-rosso: #b91c1c;
+  --tt-rosso-bg: #fef2f2;
+  --tt-rosso-border: #ef4444;
+  --tt-rosso-glow: rgba(239, 68, 68, 0.25);
+  --tt-ciano: #155e75;
+  --tt-ciano-bg: #ecfeff;
+  --tt-ciano-border: #0891b2;
+  --tt-ciano-glow: rgba(6, 182, 212, 0.25);
+  --tt-ombra: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 html[data-theme='dark'] {
+  --tt-giallo: #fde047;
+  --tt-giallo-bg: #0b0a05;
+  --tt-giallo-border: #eab308;
+  --tt-giallo-glow: rgba(234, 179, 8, 0.35);
+  --tt-verde: #6ee7b7;
+  --tt-verde-bg: #050b09;
+  --tt-verde-border: #10b981;
+  --tt-verde-glow: rgba(16, 185, 129, 0.35);
+  --tt-viola: #c4b5fd;
+  --tt-viola-bg: #09070e;
+  --tt-viola-border: #8b5cf6;
+  --tt-viola-glow: rgba(139, 92, 246, 0.4);
+  --tt-arancio: #fdba74;
+  --tt-arancio-bg: #0d0805;
+  --tt-arancio-border: #f97316;
+  --tt-arancio-glow: rgba(249, 115, 22, 0.35);
+  --tt-rosso: #fca5a5;
+  --tt-rosso-bg: #0e0606;
+  --tt-rosso-border: #ef4444;
+  --tt-rosso-glow: rgba(239, 68, 68, 0.4);
+  --tt-ciano: #67e8f9;
+  --tt-ciano-bg: #040b0d;
+  --tt-ciano-border: #06b6d4;
+  --tt-ciano-glow: rgba(6, 182, 212, 0.35);
+  --tt-ombra: 0 4px 18px rgba(0, 0, 0, 0.5);
   --at-bg: #09090b;
   --at-bg-panel: rgba(24, 24, 27, 0.6);
   --at-bg-subtle: rgba(255, 255, 255, 0.02);
@@ -691,7 +747,7 @@ html[data-theme='light'] .footer__logo {
   font-weight: 700;
 }
 
-/* ─── Icone duotone (FA Pro) accanto ai titoli di /perche-python ───
+/* ─── Icone duotone (RB Icons) accanto ai titoli di /perche-python ───
    Rese via mask-image: prendono l'accent del sito (due toni grazie alle
    opacity .4/1 dei layer duotone) e restano leggibili sia in dark che light.
    L'icona di ogni sezione è scelta dalla custom property --sec-icon sul
@@ -714,7 +770,7 @@ html[data-theme='light'] .footer__logo {
   --sec-icon: url(./icons/perche-python/rabbit-running.svg);
 }
 [class*='mdxPageWrapper'] article h2#mito-interpretato {
-  --sec-icon: url(./icons/perche-python/square-terminal.svg);
+  --sec-icon: url(./icons/perche-python/terminal-window.svg);
 }
 [class*='mdxPageWrapper'] article h2#mito-semplice {
   --sec-icon: url(./icons/perche-python/feather.svg);
@@ -1541,6 +1597,65 @@ html[data-theme='dark'] {
     border-color 0.15s var(--ease-smooth);
 }
 
+/* ─────────────── Quaderno: evidenziatore ───────────────
+   Piano pm/piano-2026-11-quaderno.md, fase Q1. Le evidenziazioni sono
+   highlight della CSS Custom Highlight API (src/components/Evidenziatore),
+   non elementi del DOM: si colorano solo con ::highlight(). Campiture
+   semitrasparenti, così due evidenziazioni sovrapposte si sommano come su
+   carta. Le pastiglie (-pieno) sono i colori della barra. */
+:root,
+html[data-theme='light'] {
+  --quaderno-giallo: rgba(250, 204, 21, 0.42);
+  --quaderno-verde: rgba(74, 222, 128, 0.36);
+  --quaderno-azzurro: rgba(56, 189, 248, 0.32);
+  --quaderno-rosa: rgba(244, 114, 182, 0.32);
+  --quaderno-giallo-pieno: #facc15;
+  --quaderno-verde-pieno: #4ade80;
+  --quaderno-azzurro-pieno: #38bdf8;
+  --quaderno-rosa-pieno: #f472b6;
+  --quaderno-superficie: #ffffff;
+  --quaderno-attiva: rgba(29, 104, 225, 0.14);
+}
+
+html[data-theme='dark'] {
+  --quaderno-giallo: rgba(250, 204, 21, 0.36);
+  --quaderno-verde: rgba(74, 222, 128, 0.26);
+  --quaderno-azzurro: rgba(56, 189, 248, 0.3);
+  --quaderno-rosa: rgba(244, 114, 182, 0.3);
+  --quaderno-giallo-pieno: #fde047;
+  --quaderno-verde-pieno: #86efac;
+  --quaderno-azzurro-pieno: #7dd3fc;
+  --quaderno-rosa-pieno: #f9a8d4;
+  --quaderno-superficie: #1c1c20;
+  --quaderno-attiva: rgba(117, 163, 237, 0.2);
+}
+
+::highlight(pdb-giallo) {
+  background-color: var(--quaderno-giallo);
+}
+::highlight(pdb-verde) {
+  background-color: var(--quaderno-verde);
+}
+::highlight(pdb-azzurro) {
+  background-color: var(--quaderno-azzurro);
+}
+::highlight(pdb-rosa) {
+  background-color: var(--quaderno-rosa);
+}
+
+/* Fase Q2: il testo con una nota ha una sottolineatura punteggiata (anche
+   quello della nota che si sta scrivendo); il testo della scheda attiva nel
+   pannello Note si scurisce. In Firefox 140–145 la sottolineatura non si vede
+   (fatto 11 del piano). */
+::highlight(pdb-con-nota) {
+  text-decoration: underline dotted var(--at-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+::highlight(pdb-attiva) {
+  background-color: var(--quaderno-attiva);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v4v-beam::before,
   .v4v-ring::before,
@@ -1625,4 +1740,12 @@ html[data-theme='dark'] [data-exercise-kind='esercizio'] {
 html[data-theme='dark'] [data-exercise-kind='laboratorio'] {
   --ex-pa: #2dd4bf;
   --ex-pa-soft: #5eead4;
+}
+
+/* Icone RB in linea con il testo (<InlineIcon>): allineate alla linea di base,
+   come le icone dei pulsanti e delle etichette. */
+:where(svg.rb-inline) {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
 }

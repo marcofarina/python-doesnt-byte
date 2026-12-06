@@ -23,14 +23,25 @@
   background: var(--at-bg-subtle);
 }
 
-/* Hover color follows the next-mode: clicking → dark = red (Sith),
-   clicking → light = cyan (Jedi). */
-.toggleButton[data-next-mode='light']:hover {
-  color: var(--at-accent);
+/* Il colore segue il tema che arriva col clic: rosso (Sith) verso lo scuro,
+   ciano (Jedi) verso il chiaro. Token --tt-* di custom.css, come i pulsanti
+   di NavbarIconButton: tooltip chiaro in tema chiaro, scuro in tema scuro. */
+.toggleButton {
+  --c: var(--tt-ciano);
+  --c-bg: var(--tt-ciano-bg);
+  --c-border: var(--tt-ciano-border);
+  --c-glow: var(--tt-ciano-glow);
 }
 
-.toggleButton[data-next-mode='dark']:hover {
-  color: #ef4444;
+.toggleButton[data-next-mode='dark'] {
+  --c: var(--tt-rosso);
+  --c-bg: var(--tt-rosso-bg);
+  --c-border: var(--tt-rosso-border);
+  --c-glow: var(--tt-rosso-glow);
+}
+
+.toggleButton:hover {
+  color: var(--c);
 }
 
 .toggleIcon {
@@ -56,7 +67,7 @@ svg.toggleIcon {
   cursor: not-allowed;
 }
 
-/* ── Neon spell tooltip ───────────────────────────────────── */
+/* ── Tooltip ──────────────────────────────────────────────── */
 
 @keyframes spellPulse {
   0%,
@@ -75,9 +86,12 @@ svg.toggleIcon {
   transform: translate(0, 4px);
   padding: 6px 12px;
   border-radius: var(--radius-xs);
-  background: rgba(7, 9, 13, 0.92);
-  border: 1px solid var(--at-accent);
-  color: var(--at-accent-soft);
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  color: var(--c);
+  box-shadow:
+    var(--tt-ombra),
+    0 0 18px -4px var(--c-glow);
   font-family: var(--font-mono-ui);
   font-size: 12px;
   font-weight: 600;
@@ -86,29 +100,24 @@ svg.toggleIcon {
   pointer-events: none;
   opacity: 0;
   transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
+    opacity 0.18s var(--ease-smooth),
+    transform 0.18s var(--ease-smooth);
   z-index: 100;
-  text-shadow:
-    0 0 8px var(--at-accent),
-    0 0 16px rgba(56, 189, 248, 0.4);
-  box-shadow:
-    0 0 0 1px rgba(56, 189, 248, 0.2),
-    0 0 18px -2px var(--at-accent),
-    0 0 32px -8px var(--at-accent-soft),
-    inset 0 0 8px rgba(56, 189, 248, 0.08);
 }
 
-/* Caret arrow pointing to the button (button is ~32px wide,
-   right edge of tooltip aligned to right edge of button) */
+/* Bagliore sul testo solo in tema scuro. */
+html[data-theme='dark'] .spellTooltip {
+  text-shadow: 0 0 8px var(--c-glow);
+}
+
+/* Freccia verso il pulsante: esterno nel colore del bordo, interno del fondo. */
 .spellTooltip::before {
   content: '';
   position: absolute;
   bottom: 100%;
   right: 10px;
   border: 6px solid transparent;
-  border-bottom-color: var(--at-accent);
-  filter: drop-shadow(0 0 4px var(--at-accent));
+  border-bottom-color: var(--c-border);
 }
 
 .spellTooltip::after {
@@ -118,19 +127,14 @@ svg.toggleIcon {
   right: 11px;
   margin-top: 1px;
   border: 5px solid transparent;
-  border-bottom-color: rgba(7, 9, 13, 0.92);
+  border-bottom-color: var(--c-bg);
 }
 
-/* Soft neon halo behind the tooltip box */
 .spellGlow {
   position: absolute;
   inset: -4px;
   border-radius: var(--radius-sm);
-  background: radial-gradient(
-    closest-side,
-    rgba(56, 189, 248, 0.35),
-    transparent 70%
-  );
+  background: radial-gradient(closest-side, var(--c-glow), transparent 70%);
   filter: blur(8px);
   z-index: -1;
   animation: spellPulse 2.2s ease-in-out infinite;
@@ -145,32 +149,4 @@ svg.toggleIcon {
 .toggleButton:focus-visible .spellTooltip {
   opacity: 1;
   transform: translate(0, 0);
-}
-
-/* Red lightsaber accent when going dark (Dark side), cyan when
-   going light (Light side, default). */
-.toggleButton[data-next-mode='dark'] .spellTooltip {
-  border-color: #ef4444;
-  color: #fca5a5;
-  text-shadow:
-    0 0 8px #ef4444,
-    0 0 18px rgba(220, 38, 38, 0.55);
-  box-shadow:
-    0 0 0 1px rgba(239, 68, 68, 0.25),
-    0 0 18px -2px #ef4444,
-    0 0 36px -8px #dc2626,
-    inset 0 0 10px rgba(239, 68, 68, 0.1);
-}
-
-.toggleButton[data-next-mode='dark'] .spellTooltip::before {
-  border-bottom-color: #ef4444;
-  filter: drop-shadow(0 0 4px #ef4444);
-}
-
-.toggleButton[data-next-mode='dark'] .spellGlow {
-  background: radial-gradient(
-    closest-side,
-    rgba(239, 68, 68, 0.4),
-    transparent 70%
-  );
 }

@@ -157,7 +157,7 @@ function CopyPageMenu({ permalink }: { permalink: string }): ReactNode {
         <Icon name="microchip-ai" size={16} className={styles.triggerIcon} />
         <span className={styles.triggerLabel}>Spiegamelo facile</span>
         <Icon
-          name="chevron-down"
+          name="circle-chevron-down"
           size={11}
           className={clsx(styles.chevron, open && styles.chevronOpen)}
         />
@@ -191,7 +191,7 @@ function CopyPageMenu({ permalink }: { permalink: string }): ReactNode {
                 {...getItemProps({ onClick: handleCopy })}
               >
                 <Icon
-                  name={copyState === 'done' ? 'check' : 'copy'}
+                  name={copyState === 'done' ? 'circle-check' : 'copy'}
                   size={16}
                   className={styles.itemIcon}
                 />

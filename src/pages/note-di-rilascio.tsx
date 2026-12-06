@@ -170,7 +170,7 @@ function LinkRow({
     >
       {icon && <Icon name={icon} size={14} color={c} />}
       {label}
-      {!icon && <Icon name="arrow-right" size={14} color={c} />}
+      {!icon && <Icon name="circle-arrow-right" size={14} color={c} />}
     </Link>
   );
 }
@@ -683,7 +683,7 @@ function ReleasesPage({ T, mobile }: { T: AtmosphericTheme; mobile: boolean }) {
                 T={T}
                 href={GITHUB_RELEASES_FEED}
                 label="RSS"
-                icon="rss"
+                icon="square-rss"
               />
             </div>
           </header>

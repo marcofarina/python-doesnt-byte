@@ -462,7 +462,7 @@ function LinkRow({
       }}
     >
       {label}
-      <Icon name="arrow-right" size={14} color={color || T.accentSoft} />
+      <Icon name="circle-arrow-right" size={14} color={color || T.accentSoft} />
     </Link>
   );
 }
@@ -515,7 +515,7 @@ function CopyRow({
       }}
     >
       {copied ? 'Copiato!' : label}
-      <Icon name={copied ? 'check' : 'copy'} size={14} color={c} />
+      <Icon name={copied ? 'circle-check' : 'copy'} size={14} color={c} />
     </button>
   );
 }
@@ -1008,7 +1008,7 @@ function GoalsBlock({
                 }}
               >
                 {hit ? (
-                  <Icon name="check" size={17} color="#fff" />
+                  <Icon name="circle-check" size={17} color="#fff" />
                 ) : (
                   <Icon name={m.icon} size={16} color={T.muted} />
                 )}
@@ -1476,7 +1476,7 @@ function V4VPage({ T, mobile }: { T: AtmosphericTheme; mobile: boolean }) {
             }}
           >
             Leggi le note legali complete
-            <Icon name="arrow-right" size={14} color={T.accentSoft} />
+            <Icon name="circle-arrow-right" size={14} color={T.accentSoft} />
           </Link>
         </div>
       </div>

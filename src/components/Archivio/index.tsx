@@ -23,8 +23,7 @@ import CodeBlock from '@theme/CodeBlock';
 import Link from '@docusaurus/Link';
 import { usePluginData } from '@docusaurus/useGlobalData';
 import { useDoc } from '@docusaurus/plugin-content-docs/client';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 
 import { useMemoria } from '@site/src/lib/memoria';
 import colonna from '@site/src/components/Colonna/styles.module.css';
@@ -149,7 +148,7 @@ export function ArchivioContenuto({
         target="_blank"
         rel="noopener noreferrer"
       >
-        <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+        <InlineIcon icon="arrow-up-right-from-square" />
         Apri in una nuova scheda
       </Link>
     </>

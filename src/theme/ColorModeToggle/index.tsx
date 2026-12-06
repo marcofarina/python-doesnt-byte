@@ -1,12 +1,9 @@
 import React, { type ReactNode } from 'react';
 import clsx from 'clsx';
 import useIsBrowser from '@docusaurus/useIsBrowser';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { InlineIcon } from '@site/src/components/Icon';
 import type { Props } from '@theme/ColorModeToggle';
 import type { ColorMode } from '@docusaurus/theme-common';
-
-import Starfighter from '@site/src/icons/starfighter.svg';
-import Sith from '@site/src/icons/user-sith.svg';
 
 import styles from './styles.module.css';
 
@@ -44,16 +41,18 @@ function getSpell(nextMode: ColorMode | null): string {
 function CurrentColorModeIcon(): ReactNode {
   return (
     <>
-      <Sith
+      <InlineIcon
+        icon="tie-fighter"
         aria-hidden
         className={clsx(styles.toggleIcon, styles.lightToggleIcon)}
       />
-      <Starfighter
+      <InlineIcon
+        icon="x-wing"
         aria-hidden
         className={clsx(styles.toggleIcon, styles.darkToggleIcon)}
       />
-      <FontAwesomeIcon
-        icon={['fas', 'circle-half-stroke']}
+      <InlineIcon
+        icon="circle-half-stroke"
         aria-hidden
         className={clsx(styles.toggleIcon, styles.systemToggleIcon)}
       />

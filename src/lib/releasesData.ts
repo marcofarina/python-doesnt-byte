@@ -64,9 +64,63 @@ export const CATEGORY_META: Record<
 
 export const RELEASES: Release[] = [
   {
+    v: '0.26.0',
+    date: '1 dicembre 2026',
+    latest: true,
+    notes: {
+      new: [
+        'Barra in alto: l’icona dello zaino porta alla pagina Zaino. Quando lo zaino ha un problema, per esempio manca la rete, il pallino rosso compare su questa icona e non più su quella del quaderno.',
+      ],
+      improved: [
+        'Zaino: le quattro parole del codice si scrivono in quattro caselle, ciascuna con i suggerimenti dall’elenco delle parole. Incollato in una casella, il codice intero si divide da solo; per i codici vecchi di 20 caratteri c’è una casella sola.',
+        'Zaino: per crearlo, o per cambiarne il codice, ci sono tre passi. Un avviso, le quattro parole da salvare, e una verifica in cui si riscrivono. Lo zaino nasce, o il codice cambia, solo se le parole riscritte sono giuste.',
+        'Zaino: la pagina spiega che lo zaino è uno solo e che le stesse parole lo aprono nel libro e in SQL Academy, con l’elenco di quello che ogni sito ci tiene dentro.',
+      ],
+      fixed: [
+        'Barra in alto: le etichette che compaiono passando sulle icone si leggono in tutti e due i temi. Sono chiare nel tema chiaro e scure in quello scuro, ognuna di un colore diverso; prima, nel tema chiaro, quelle dello zaino e di GitHub erano blu su fondo nero.',
+      ],
+    },
+  },
+  {
+    v: '0.25.0',
+    date: '1 dicembre 2026',
+    notes: {
+      content: [
+        'Manuale dell’Archivista, capitolo 3: la lezione «Il valore che non c’è: NULL», che chiude il capitolo.',
+        'Biblioteca dell’Apprendista: l’esercizio «Il registro della Lega Pokémon», assegnato dalla lezione su NULL. Un foglio di calcolo da trasformare in schema relazionale, che prepara il capitolo sulla normalizzazione.',
+      ],
+      fixed: [
+        'Schemi logici: le chiavi esterne sono sottolineate con un tratteggio invece che inclinate. L’inclinazione si notava appena e faceva sovrapporre la chiave esterna all’attributo che la precede (si vedeva nelle lezioni «Le chiavi esterne» e «Il valore NULL»). Un attributo che è sia chiave primaria sia chiave esterna ha tutte e due le linee, continua sopra e tratteggiata sotto, e la lezione «Tradurre entità e associazioni in tabelle» lo spiega in un riquadro.',
+        'Schemi logici: più relazioni di seguito stanno in un solo riquadro, una per riga, invece che in un riquadro ciascuna.',
+      ],
+      cleanup: [
+        'Icone: tutte le icone del sito vengono dalla libreria RB Icons, disegnata per il progetto, al posto di Font Awesome.',
+      ],
+    },
+  },
+  {
+    v: '0.24.0',
+    date: '19 novembre 2026',
+    feature: {
+      title: 'Il quaderno e lo zaino',
+      body: 'Nelle lezioni si può evidenziare il testo con quattro colori e scrivere note che compaiono nella colonna a destra, come i commenti di un documento condiviso. Lo zaino porta quaderno e note su un altro dispositivo, senza account.',
+    },
+    notes: {
+      new: [
+        'Evidenziatore: seleziona un passaggio di una lezione e scegli un colore. Le evidenziazioni restano nel browser e si ritrovano anche se la lezione viene riscritta.',
+        'Note a margine: ogni evidenziazione può avere una nota, che compare nel pannello «Note» della colonna destra (su telefono, in un foglio che sale dal basso).',
+        'Pagina «Quaderno»: tutte le annotazioni, per volume e lezione, con filtro per colore. Si possono scaricare in un file e reimportare.',
+        'Zaino: una copia cifrata del quaderno, apribile da un altro dispositivo con un codice di quattro parole, da un link o da un QR. Senza il codice nessuno può leggerla, nemmeno chi gestisce il sito.',
+        'Modalità temporanea: sul computer di qualcun altro, «Non è il mio computer» tiene tutto nella scheda e lo cancella alla chiusura.',
+      ],
+      improved: [
+        'La privacy policy descrive i dati salvati nel browser e lo zaino.',
+      ],
+    },
+  },
+  {
     v: '0.22.0',
     date: '3 novembre 2026',
-    latest: true,
     notes: {
       content: [
         'Volume 4, Biblioteca dell’Apprendista: il primo esercizio del Manuale dell’Archivista, «Onda, le dirette in streaming». Dal testo di una piattaforma di dirette video si ricava il modello E/R completo, fino alle generalizzazioni. La lezione «Generalizzazioni» lo elenca fra gli esercizi assegnati.',

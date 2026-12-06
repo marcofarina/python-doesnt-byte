@@ -2,7 +2,7 @@
  * Icone duotone inline per la ricerca — stesso spirito di
  * src/components/Algorithm/Icon.tsx: due layer (uno tenue di sfondo, uno
  * pieno in primo piano), temabili via `currentColor`, zero download extra.
- * Composte con primitive (cerchi/tratti) invece dei path FA Pro, così sono
+ * Composte con primitive (cerchi/tratti) invece di tracciati di altre librerie, così sono
  * sotto il nostro controllo e restano nitide a ogni dimensione.
  */
 import React, { type ReactNode } from 'react';

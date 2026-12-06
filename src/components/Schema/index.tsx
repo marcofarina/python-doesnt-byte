@@ -5,7 +5,7 @@ interface SchemaProps {
   /**
    * Schema di una relazione: `nome(attr, attr, ...)`.
    * `[x]` = parte della chiave primaria (sottolineato),
-   * `{x}` = chiave esterna (corsivo), `[{x}]` = entrambe.
+   * `{x}` = chiave esterna (sottolineato tratteggiato), `[{x}]` = entrambe.
    */
   def: string;
 }

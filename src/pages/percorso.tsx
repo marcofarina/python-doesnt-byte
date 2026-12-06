@@ -24,7 +24,7 @@ import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { InlineIcon } from '@site/src/components/Icon';
 import copy from 'copy-text-to-clipboard';
 import QRCode from 'qrcode';
 
@@ -255,7 +255,7 @@ function QrOverlay({
         autoFocus
         onClick={onClose}
       >
-        <FontAwesomeIcon icon={['fas', 'xmark']} aria-hidden="true" />
+        <InlineIcon icon="circle-xmark" aria-hidden="true" />
       </button>
     </div>
   );
@@ -288,8 +288,8 @@ function StudentCard({
     return (
       <section className={styles.studentCard} aria-label="Percorso attivo">
         <div className={styles.studentActive}>
-          <FontAwesomeIcon
-            icon={['fas', 'circle-check']}
+          <InlineIcon
+            icon="circle-check"
             className={styles.activeIcon}
             aria-hidden="true"
           />
@@ -586,8 +586,8 @@ export default function PercorsoPage(): ReactNode {
                   className={styles.ghostBtn}
                   onClick={() => setShowQr(true)}
                 >
-                  <FontAwesomeIcon
-                    icon={['fas', 'qrcode']}
+                  <InlineIcon
+                    icon="qrcode"
                     className={styles.btnIcon}
                     aria-hidden="true"
                   />

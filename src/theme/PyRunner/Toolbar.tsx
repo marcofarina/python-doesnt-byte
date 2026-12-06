@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faPlay,
-  faRotateLeft,
-  faStop,
-  faExpand,
-  faDatabase,
-  faCircleCheck,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 import clsx from 'clsx';
 import IconCopy from '@theme/Icon/Copy';
 import IconSuccess from '@theme/Icon/Success';
@@ -95,7 +87,7 @@ export function Toolbar({
         {title && <span className={styles.toolbarTitle}>{title}</span>}
         {solved && (
           <span className={styles.solvedChip}>
-            <FontAwesomeIcon icon={faCircleCheck} aria-hidden="true" />
+            <InlineIcon icon="circle-check" aria-hidden="true" />
             Risolto
           </span>
         )}
@@ -120,7 +112,7 @@ export function Toolbar({
             aria-label="Apri a tutto schermo"
             title="Apri questo codice nel playground a tutto schermo"
           >
-            <FontAwesomeIcon icon={faExpand} />
+            <InlineIcon icon="expand" />
           </button>
         )}
         <CopyCodeButton code={code} />
@@ -133,7 +125,7 @@ export function Toolbar({
             aria-label="Ripristina il database"
             title="Riporta il database allo stato iniziale"
           >
-            <FontAwesomeIcon icon={faDatabase} />
+            <InlineIcon icon="database" />
           </button>
         )}
         <button
@@ -144,7 +136,7 @@ export function Toolbar({
           aria-label="Ripristina codice originale"
           title="Ripristina codice originale"
         >
-          <FontAwesomeIcon icon={faRotateLeft} />
+          <InlineIcon icon="circle-arrow-rotate-left" />
         </button>
         <button
           type="button"
@@ -153,7 +145,7 @@ export function Toolbar({
           aria-label={isRunning ? 'Esecuzione in corso' : 'Esegui'}
           title={isRunning ? 'Esecuzione in corso' : 'Esegui (⌘/Ctrl+Invio)'}
         >
-          <FontAwesomeIcon icon={isRunning ? faStop : faPlay} />
+          <InlineIcon icon={isRunning ? 'stop' : 'play'} />
           <span className={styles.iconBtnLabel}>
             {isRunning ? 'In corso' : 'Esegui'}
           </span>

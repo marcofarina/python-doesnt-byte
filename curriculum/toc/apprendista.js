@@ -63,6 +63,21 @@ module.exports = [
           },
         ],
       },
+      {
+        type: 'category',
+        label: 'Dal modello allo schema',
+        collapsed: true, // capitolo: chiuso
+        items: [
+          {
+            type: 'category',
+            label: 'Il valore NULL',
+            collapsed: true, // lezione: chiusa
+            items: [
+              'archivista/dal-modello-allo-schema/il-valore-null/esercizio-registro-lega',
+            ],
+          },
+        ],
+      },
     ],
   },
 ];

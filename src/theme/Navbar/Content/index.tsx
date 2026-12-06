@@ -3,6 +3,9 @@
  * del nostro <CurriculumIndicator/> al centro fra gli item di sinistra e
  * quelli di destra. Il componente si nasconde da sé quando nessun percorso
  * è attivo, quindi di norma la navbar resta vuota al centro.
+ * A destra, prima di GitHub, il pulsante del quaderno (/quaderno, fase Q3
+ * del piano pm/piano-2026-11-quaderno.md) e quello dello zaino (/zaino), con
+ * un pallino se lo zaino è offline o in errore (Q5).
  */
 import React, { type ReactNode } from 'react';
 import clsx from 'clsx';
@@ -24,8 +27,9 @@ import NavbarSearch from '@theme/Navbar/Search';
 
 import CurriculumIndicator from '@site/src/components/CurriculumIndicator';
 import NavbarIconButton from '@site/src/components/NavbarIconButton';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import MugSaucer from '@site/src/icons/mug-saucer.svg';
+import { haProblemi } from '@site/src/components/ZainoStato';
+import { useStatoZaino } from '@site/src/lib/zaino/sincronizza';
+import { InlineIcon } from '@site/src/components/Icon';
 
 import styles from './styles.module.css';
 
@@ -89,6 +93,7 @@ function NavbarContentLayout({
 
 export default function NavbarContent(): ReactNode {
   const mobileSidebar = useNavbarMobileSidebar();
+  const zaino = useStatoZaino();
 
   const items = useNavbarItems();
   const [leftItems, rightItems] = splitNavbarItems(items);
@@ -109,20 +114,39 @@ export default function NavbarContent(): ReactNode {
         <>
           <NavbarItems items={rightItems} />
           <NavbarIconButton
+            to="/quaderno"
+            ariaLabel="Il tuo quaderno"
+            tooltip="Quaderno"
+            icon={<InlineIcon icon="highlighter" />}
+            accent="giallo"
+          />
+          <NavbarIconButton
+            to="/zaino"
+            ariaLabel={
+              haProblemi(zaino)
+                ? 'Il tuo zaino (ha un problema)'
+                : 'Il tuo zaino'
+            }
+            tooltip="Zaino"
+            icon={<InlineIcon icon="backpack" />}
+            accent="verde"
+            pallino={haProblemi(zaino)}
+          />
+          <NavbarIconButton
             to="https://github.com/marcofarina/python-doesnt-byte"
             target="_blank"
             rel="noopener noreferrer"
             ariaLabel="Repository GitHub"
             tooltip="GitHub"
-            icon={<FontAwesomeIcon icon={['fab', 'github']} />}
-            accent="cyan"
+            icon={<InlineIcon icon="github" />}
+            accent="viola"
           />
           <NavbarIconButton
             to="/support/"
             ariaLabel="Offrimi un caffè"
             tooltip="Offrimi un caffè"
-            icon={<MugSaucer />}
-            accent="amber"
+            icon={<InlineIcon icon="mug-saucer" />}
+            accent="arancio"
           />
           <NavbarColorModeToggle className={styles.colorModeToggle} />
           {!searchBarItem && (

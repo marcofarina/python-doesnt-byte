@@ -11,20 +11,7 @@
  */
 
 import type { ReactElement } from 'react';
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import {
-  faGhost,
-  faSkull,
-  faDragon,
-  faSpider,
-  faBug,
-  faGem,
-  faKey,
-  faCoins,
-  faStar,
-  faHeart,
-  faFlagCheckered,
-} from '@fortawesome/free-solid-svg-icons';
+import type { IconName } from '@site/src/components/Icon';
 
 export interface CharacterDef {
   /** Nome proprio, usato nei pannelli di esito. */
@@ -127,10 +114,10 @@ export function characterDef(id: string): CharacterDef {
   return CHARACTERS[id] ?? CHARACTER_FALLBACK;
 }
 
-// --- Nemici e risorse (icone Font Awesome, colori via CSS var) -----------------
+// --- Nemici e risorse (icone RB Icons, colori via CSS var) -----------------
 
 export interface Visual {
-  icon: IconDefinition;
+  icon: IconName;
   /** Colore CSS (token del tema di scena). */
   color: string;
   /** Etichetta accessibile. */
@@ -138,17 +125,17 @@ export interface Visual {
 }
 
 const ENEMIES: Record<string, Visual> = {
-  bug: { icon: faBug, color: 'var(--pq-enemy)', label: 'bug' },
-  ghost: { icon: faGhost, color: 'var(--pq-enemy)', label: 'fantasma' },
-  dragon: { icon: faDragon, color: 'var(--pq-enemy)', label: 'drago' },
-  spider: { icon: faSpider, color: 'var(--pq-enemy)', label: 'ragno' },
+  bug: { icon: 'bug', color: 'var(--pq-enemy)', label: 'bug' },
+  ghost: { icon: 'ghost', color: 'var(--pq-enemy)', label: 'fantasma' },
+  dragon: { icon: 'treasure-map', color: 'var(--pq-enemy)', label: 'drago' },
+  spider: { icon: 'spider', color: 'var(--pq-enemy)', label: 'ragno' },
 };
 
 /** Kind con uno sprite dedicato (l'editor livelli li offre nei menu). */
 export const ENEMY_KINDS = Object.keys(ENEMIES);
 
 const ENEMY_FALLBACK: Visual = {
-  icon: faSkull,
+  icon: 'skull',
   color: 'var(--pq-enemy)',
   label: 'nemico',
 };
@@ -158,17 +145,17 @@ export function enemyVisual(kind: string): Visual {
 }
 
 const RESOURCES: Record<string, Visual> = {
-  gem: { icon: faGem, color: 'var(--pq-resource)', label: 'gemma' },
-  key: { icon: faKey, color: 'var(--pq-resource)', label: 'chiave' },
-  coin: { icon: faCoins, color: 'var(--pq-resource)', label: 'moneta' },
-  heart: { icon: faHeart, color: 'var(--pq-resource)', label: 'cuore' },
+  gem: { icon: 'gem', color: 'var(--pq-resource)', label: 'gemma' },
+  key: { icon: 'key', color: 'var(--pq-resource)', label: 'chiave' },
+  coin: { icon: 'coin', color: 'var(--pq-resource)', label: 'moneta' },
+  heart: { icon: 'heart', color: 'var(--pq-resource)', label: 'cuore' },
 };
 
 /** Kind con uno sprite dedicato (l'editor livelli li offre nei menu). */
 export const RESOURCE_KINDS = Object.keys(RESOURCES);
 
 const RESOURCE_FALLBACK: Visual = {
-  icon: faStar,
+  icon: 'star',
   color: 'var(--pq-resource)',
   label: 'risorsa',
 };
@@ -179,5 +166,5 @@ export function resourceVisual(kind: string): Visual {
 
 // --- Icone di scena non-personaggio -------------------------------------------
 
-export const GOAL_ICON = faFlagCheckered;
-export const HP_ICON = faHeart;
+export const GOAL_ICON = 'flag-checkered';
+export const HP_ICON = 'heart';

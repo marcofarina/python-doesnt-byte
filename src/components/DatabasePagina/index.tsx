@@ -26,14 +26,7 @@ import React, {
 import clsx from 'clsx';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { useLocation } from '@docusaurus/router';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faDatabase,
-  faMinus,
-  faPen,
-  faPlus,
-  faTriangleExclamation,
-} from '@fortawesome/free-solid-svg-icons';
+import { InlineIcon } from '@site/src/components/Icon';
 
 import {
   clearPageDb,
@@ -263,13 +256,13 @@ function Testa({ db }: { db: DatabasePagina }): ReactNode {
         )}
       </p>
       <p className={styles.meta}>
-        <FontAwesomeIcon icon={faDatabase} className={styles.metaIcona} />
+        <InlineIcon icon="database" className={styles.metaIcona} />
         <span className={styles.dataset}>
           {dataset ?? 'database vuoto, senza dataset'}
         </span>
         {entry?.failed && (
           <span className={styles.fallito}>
-            <FontAwesomeIcon icon={faTriangleExclamation} />
+            <InlineIcon icon="triangle-exclamation" />
             finito con un errore
           </span>
         )}
@@ -279,9 +272,9 @@ function Testa({ db }: { db: DatabasePagina }): ReactNode {
 }
 
 const SEGNO = {
-  added: { icona: faPlus, testo: 'riga nuova', legenda: 'nuova' },
-  modified: { icona: faPen, testo: 'riga modificata', legenda: 'modificata' },
-  removed: { icona: faMinus, testo: 'riga tolta', legenda: 'tolta' },
+  added: { icona: 'circle-plus', testo: 'riga nuova', legenda: 'nuova' },
+  modified: { icona: 'pen', testo: 'riga modificata', legenda: 'modificata' },
+  removed: { icona: 'circle-minus', testo: 'riga tolta', legenda: 'tolta' },
 } as const;
 
 type Diff = keyof typeof SEGNO;
@@ -306,7 +299,7 @@ function Riga({
         <td className={styles.segno}>
           {diff && (
             <>
-              <FontAwesomeIcon icon={SEGNO[diff].icona} aria-hidden />
+              <InlineIcon icon={SEGNO[diff].icona} aria-hidden />
               <span className={styles.srOnly}>{SEGNO[diff].testo}</span>
             </>
           )}
@@ -395,7 +388,7 @@ function Tabella({ t, seq }: { t: SnapshotTable; seq: number }): ReactNode {
               .filter((d) => tipi.has(d))
               .map((d) => (
                 <span key={d} data-diff={d} className={styles.voce}>
-                  <FontAwesomeIcon icon={SEGNO[d].icona} aria-hidden />
+                  <InlineIcon icon={SEGNO[d].icona} aria-hidden />
                   {SEGNO[d].legenda}
                 </span>
               ))}
@@ -532,7 +525,7 @@ export function DatabaseContenuto({ db }: { db: DatabasePagina }): ReactNode {
       <Testa db={db} />
       {tolte.length > 0 && (
         <p className={styles.tolte} data-diff="removed">
-          <FontAwesomeIcon icon={faMinus} aria-hidden />
+          <InlineIcon icon="circle-minus" aria-hidden />
           {tolte.length === 1 ? 'Tabella tolta: ' : 'Tabelle tolte: '}
           {tolte.join(', ')}
         </p>

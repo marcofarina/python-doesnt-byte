@@ -18,9 +18,21 @@
   border-radius: var(--radius-md, 10px);
 }
 
-/* Schemi consecutivi: un blocco unico, senza spazio in mezzo. */
+/* Schemi consecutivi: un box solo, con una relazione per riga. */
+.schema:has(+ .schema) {
+  margin-bottom: 0;
+  padding-bottom: 0.15rem;
+  border-bottom: none;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
 .schema + .schema {
-  margin-top: 0.4rem;
+  margin-top: 0;
+  padding-top: 0.15rem;
+  border-top: none;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 .nome {
@@ -41,10 +53,12 @@
   text-underline-offset: 0.2em;
 }
 
+/* Chiave esterna: sottolineato tratteggiato. È un bordo e non una
+   text-decoration, così in un attributo che è anche chiave primaria le due
+   linee convivono: continua sopra, tratteggiata sotto. */
 .fk {
-  /* Excalifont non ha il corsivo: lo inclino a mano. */
-  display: inline-block;
-  transform: skewX(-12deg);
+  border-bottom: 2px dashed currentColor;
+  padding-bottom: 0.15em;
 }
 
 html[data-theme='dark'] .schema {
