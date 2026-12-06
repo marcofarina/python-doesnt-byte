@@ -108,7 +108,7 @@ Il DBMS rifiuta l'inserimento con l'errore `NOT NULL constraint failed: studente
 
 Il DBMS fa rispettare il minimo che il modello ha fissato: con il minimo a 1, uno studente senza casa è un dato impossibile. Per questo dominio, però, è il minimo a essere sbagliato. Se il database registra gli studenti solo dopo lo smistamento, `(1,1)` va bene e Ginny entra il 1° settembre. Se li registra dalla lettera di ammissione, per qualche settimana uno studente esiste senza casa, e accanto a `studente` serve `(0,1)`.
 
-Il minimo risponde a una domanda precisa: un'occorrenza di questa entità può esistere senza comparire in nessuna coppia dell'associazione? La risposta non si ricava dai nomi delle entità. Dipende da che cosa il database deve registrare, e da quando: a Hogwarts, lo stesso studente può entrare nel database prima o dopo lo smistamento, e il minimo giusto cambia con quel giorno. Con il minimo a 0 la casa di Ginny resterebbe vuota fino allo smistamento, e il valore che manca ha nelle tabelle un nome e un comportamento tutto suo, `NULL`, che vedremo nel capitolo 3.
+Il minimo risponde a una domanda precisa: un'occorrenza di questa entità può esistere senza comparire in nessuna coppia dell'associazione? La risposta non si ricava dai nomi delle entità. Dipende da che cosa il database deve registrare, e da quando: a Hogwarts, lo stesso studente può entrare nel database prima o dopo lo smistamento, e il minimo giusto cambia con quel giorno. Con il minimo a 0 la casa di Ginny resterebbe vuota fino allo smistamento, e il valore che manca ha nelle tabelle un nome e un comportamento tutto suo, `NULL`, che vedremo nel [capitolo 3](./il-valore-null.mdx).
 
 ## La seconda bacchetta di Ron
 
