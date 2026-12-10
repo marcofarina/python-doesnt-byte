@@ -1,6 +1,6 @@
 ---
 title: Le anomalie
-sidebar_position: 16
+sidebar_position: 17
 description: Una relazione può rispettare tutte le regole del modello relazionale e avere lo stesso le anomalie di aggiornamento, inserimento e cancellazione. Lo vediamo sulla pagella di fine anno di Hogwarts, dove il DBMS ne rifiuta una sola, e cerchiamo che cosa hanno in comune le colonne che le causano.
 database: archivista/pagella
 ---
@@ -13,14 +13,14 @@ Okay, Houston, we've had a problem here.
 
 </Epigraph>
 
-Con la [lezione precedente](./il-valore-null.mdx) il modello di Hogwarts è diventato uno schema relazionale, e il capitolo 3 ha fissato le regole che una relazione rispetta: un valore solo in ogni cella, una chiave primaria che distingue ogni riga dalle altre, celle vuote solo dove il modello le ammette. Le anomalie di aggiornamento, inserimento e cancellazione le abbiamo incontrate nel capitolo 1, nei file JSON del registro dei punti, dove nessuna regola controllava i dati. Viene naturale pensare che uno schema rispettoso delle regole del capitolo 3 non abbia più quelle anomalie. In questa lezione prendiamo una relazione che rispetta tutte quelle regole e ha lo stesso le tre anomalie, e vediamo che il DBMS ne ferma una sola.
+Con la [lezione precedente](./colonne-che-ammettono-null.mdx) il modello di Hogwarts è diventato uno schema relazionale, e il capitolo 3 ha fissato le regole che una relazione rispetta: un valore solo in ogni cella, una chiave primaria che distingue ogni riga dalle altre, celle vuote solo dove il modello le ammette. Le anomalie di aggiornamento, inserimento e cancellazione le abbiamo incontrate nel capitolo 1, nei file JSON del registro dei punti, dove nessuna regola controllava i dati. Viene naturale pensare che uno schema rispettoso delle regole del capitolo 3 non abbia più quelle anomalie. In questa lezione prendiamo una relazione che rispetta tutte quelle regole e ha lo stesso le tre anomalie, e vediamo che il DBMS ne ferma una sola.
 
 :::prereq
 
 - Le anomalie di aggiornamento, inserimento e cancellazione (lezione "[La stessa informazione scritta due volte](./stessa-informazione-due-volte.mdx)")
 - Relazione, valore atomico e chiave primaria (lezione "[Il modello relazionale](./il-modello-relazionale.mdx)")
 - La casa come colonna della tabella `studente` e Corvonero sparita con Padma (lezione "[Entità e attributi](./entita-e-attributi.mdx)")
-- `NULL`, il testo vuoto e il vincolo che vieta `NULL` in una colonna ([lezione precedente](./il-valore-null.mdx))
+- `NULL`, il testo vuoto e il vincolo che vieta `NULL` in una colonna ([lezione precedente](./colonne-che-ammettono-null.mdx))
 
 :::
 

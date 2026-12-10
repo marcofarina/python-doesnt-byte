@@ -33,7 +33,8 @@
       "archivista/le-chiavi-esterne",
       "archivista/il-valore-null",
       "apprendista/archivista/dal-modello-allo-schema/il-valore-null/esercizio-registro-lega",
-      "archivista/le-anomalie"
+      "archivista/le-anomalie",
+      "archivista/colonne-che-ammettono-null"
     ]
   }
 }

@@ -41,6 +41,7 @@ module.exports = [
       'tradurre-in-tabelle',
       'le-chiavi-esterne',
       'il-valore-null',
+      'colonne-che-ammettono-null',
     ],
   },
   {
