@@ -1,0 +1,349 @@
+---
+title: Le dipendenze funzionali
+sidebar_position: 18
+description: “Per conoscere la casa basta lo studente” è una dipendenza funzionale, un’affermazione sul dominio che i dati possono smentire con un controesempio ma non dimostrare. La mettiamo alla prova sulla pagella di Hogwarts e vediamo quale dipendenza il DBMS fa rispettare.
+database: archivista/pagella
+---
+
+# Le dipendenze funzionali
+
+<Epigraph author="Thomas Henry Huxley, Biogenesis and Abiogenesis (1870)">
+
+The great tragedy of Science — the slaying of a beautiful hypothesis by an ugly fact.
+
+</Epigraph>
+
+Alla fine della lezione precedente abbiamo chiesto a ogni colonna della pagella che cosa serve sapere per conoscerne il valore, e per la casa la risposta era: basta lo studente. Nelle 36 righe della pagella l'affermazione è vera, perché ogni studente ha la stessa casa in tutte e quattro le materie. Ma è vera per tutta Hogwarts, anche per le righe che nessuno ha ancora scritto? Per rispondere dobbiamo capire che cosa i dati possono mostrare su un'affermazione come questa, e che cosa no.
+
+:::prereq
+
+- La pagella di fine anno, con la chiave primaria studente e materia, e la casa di Neville modificata per sbaglio in una riga sola ([lezione precedente](./le-anomalie.mdx))
+- `SELECT DISTINCT`, che elenca ogni combinazione una volta sola (stessa lezione)
+- La chiave candidata, che distingue le righe in tutte quelle che la relazione potrà contenere (lezione "[Il modello relazionale](./il-modello-relazionale.mdx)")
+
+:::
+
+:::learn
+
+- Scrivere una dipendenza funzionale con la notazione `A → B` e riconoscerne il determinante
+- Controllare con `SELECT DISTINCT` se i dati di una relazione smentiscono una dipendenza
+- Spiegare perché le righe che rispettano una dipendenza non bastano a dimostrarla
+- Dire quale dipendenza della pagella il DBMS fa rispettare, e quali lascia a chi scrive i dati
+
+:::
+
+## Basta la casa per sapere l'anno?
+
+I blocchi di questa lezione ripartono ogni volta dalla pagella originale, senza modifiche. Lo schema è questo:
+
+<Schema def="pagella([studente], anno, casa, colori_casa, animale_casa, [materia], professore, voto)" />
+
+Cominciamo da un'affermazione che sembra ragionevole. Harry, Ron, Hermione e Neville sono di Grifondoro e sono tutti al primo anno di corso, che è il valore della colonna `anno`: forse, nella pagella, per conoscere l'anno di uno studente basta la sua casa. Se è così, ogni casa compare con un anno solo. Il blocco qui sotto si legge: le coppie di casa e anno che compaiono nella relazione `pagella`, ogni coppia una volta sola. Prima di eseguire il blocco, prova a prevedere quante volte compare Grifondoro nel risultato.
+
+```sql live dataset=archivista/pagella title="Le case e gli anni"
+SELECT DISTINCT casa, anno FROM pagella;
+```
+
+<Spoiler block>
+
+Il risultato ha cinque righe, e Grifondoro compare due volte: con l'anno 1 e con l'anno 3. Harry, Ron, Hermione e Neville sono al primo anno, Fred e George Weasley al terzo.
+
+</Spoiler>
+
+Per smentire l'affermazione bastano due righe della pagella: una di Harry, Grifondoro e primo anno, e una di Fred, Grifondoro e terzo anno. Due righe come queste sono un **controesempio**: un caso in cui l'affermazione dovrebbe valere e non vale. Il fatto brutto dell'epigrafe di Huxley, quello che uccide un'ipotesi bella, qui ha il nome di Fred Weasley. Le righe di Fred sono giuste, quindi a sbagliare è l'affermazione. Basta un controesempio solo, e tutte le altre righe che rispettano l'affermazione non lo cancellano.
+
+## Una sola casa per studente
+
+Mettiamo alla prova allo stesso modo l'affermazione da cui siamo partiti: per conoscere la casa basta lo studente. Se i dati la smentissero, almeno uno studente comparirebbe con due case. La query qui sotto elenca le coppie di studente e casa, ogni coppia una volta sola. Ogni studente ha quattro righe nella pagella, una per materia. Prima di eseguire il blocco, prova a prevedere quante righe ha il risultato, e se qualche studente compare due volte.
+
+```sql live dataset=archivista/pagella title="Gli studenti e le case"
+SELECT DISTINCT studente, casa FROM pagella;
+```
+
+<Spoiler block>
+
+Nove righe, una per studente, e nessun nome compare due volte: le quattro righe di ogni studente riportano sempre la stessa casa.
+
+</Spoiler>
+
+Un'affermazione dello stesso tipo riguarda il professore: per conoscerlo basta la materia. Lo stesso controllo, sulle coppie di materia e professore, dà un risultato che fra poco ci servirà come termine di paragone.
+
+```sql live dataset=archivista/pagella title="Le materie e i professori"
+SELECT DISTINCT materia, professore FROM pagella;
+```
+
+Quattro righe, una per materia: Erbologia con Sprout, Incantesimi con Flitwick, Pozioni con Piton, Trasfigurazione con McGonagall.
+
+Per nessuna delle due affermazioni la pagella contiene un controesempio. Queste righe bastano a dimostrare che le due affermazioni sono vere? Prova a rispondere prima di guardare un archivio diverso.
+
+## Un professore diverso ogni anno
+
+La pagella riguarda un anno scolastico solo: la sua colonna `anno` è l'anno di corso, non l'anno scolastico. Immaginiamo che la segreteria di Hogwarts tenga anche un archivio di chi ha insegnato tre materie, anno dopo anno, dal 1991-92 al 1996-97: la relazione `insegnamento`, con una riga per ogni materia e ogni anno scolastico.
+
+<Schema def="insegnamento([materia], [anno_scolastico], professore)" />
+
+Il blocco qui sotto fa lo stesso controllo sulla relazione `insegnamento`. Prima di eseguirlo, prova a prevedere quanti professori diversi compaiono con Difesa contro le Arti Oscure in sei anni.
+
+```sql live dataset=archivista/insegnamento title="Sei anni di professori"
+SELECT DISTINCT materia, professore FROM insegnamento;
+```
+
+<Spoiler block>
+
+Il risultato ha nove righe. Difesa contro le Arti Oscure compare con sei professori, uno per anno: Quirrell, Lockhart, Lupin, Moody, Umbridge e Piton. Pozioni compare con Piton e con Slughorn, Trasfigurazione solo con McGonagall.
+
+</Spoiler>
+
+In quei sei anni nessuno ha tenuto la cattedra di Difesa per più di un anno, e a Hogwarts c'è chi pensa che su quella cattedra ci sia una maledizione. Per la relazione `insegnamento` le sei righe di Difesa sono un controesempio: la materia da sola non basta a conoscere il professore, e serve anche l'anno scolastico.
+
+Questo controesempio non c'è sempre stato. Aggiungi alla query, prima del punto e virgola, il filtro `WHERE anno_scolastico = '1991-92'`, e riesegui il blocco: il risultato ha tre righe, una per materia, con Piton, Quirrell e McGonagall. Il primo controesempio è arrivato l'anno dopo con Lockhart, in una riga che alla fine del 1991-92 nessuno aveva ancora scritto.
+
+La pagella è nella stessa situazione dell'archivio alla fine del 1991-92: nelle sue righe ogni materia ha un professore solo. Se la regola valga sempre i dati non lo mostrano, perché lo stabilisce il dominio. Se la scuola assegna a ogni materia un professore solo per anno e la pagella riguarda un anno scolastico solo, la regola vale; se la relazione deve raccogliere più anni, non vale.
+
+Per smentire un'affermazione come queste basta un controesempio nei dati; per dimostrarla i dati non bastano mai, e serve una regola del dominio. La stessa asimmetria è comparsa nella lezione "[Le associazioni](./le-associazioni.mdx)": si metteva alla prova l'idea che chi dirige una casa desse punti solo agli studenti della propria casa, e per smentirlo bastava McGonagall, che dirige Grifondoro e aveva tolto punti a Draco Malfoy, di Serpeverde. Per la casa di uno studente, a rendere vera l'affermazione non sono le nove righe della pagella ma una regola di Hogwarts: il Cappello Parlante smista ogni studente in una casa, e lo studente ci resta fino alla fine della scuola.
+
+## Dipendenza funzionale
+
+Le affermazioni di questa lezione hanno tutte la stessa forma: per conoscere una colonna basta un'altra colonna. Hanno un nome.
+
+:::definition[Dipendenza funzionale]
+
+Una **dipendenza funzionale** fra due colonne A e B di una relazione è la regola per cui due righe con lo stesso valore di A hanno sempre lo stesso valore di B. Si scrive `A → B` e si legge "A determina B". Al posto di A può esserci anche un gruppo di colonne.
+
+Il **determinante** di una dipendenza è ciò che sta a sinistra della freccia: la colonna A, o il gruppo di colonne.
+
+Una dipendenza funzionale vale per tutte le righe che la relazione potrà contenere, come la chiave candidata: la stabilisce il dominio, non i dati di oggi.
+
+:::
+
+Nella pagella vale `studente → casa`, e non vale `casa → anno`. La freccia ha un verso: `casa → studente` non vale, perché Grifondoro compare con sei studenti diversi.
+
+Il determinante può essere un gruppo di colonne. Se per conoscere il voto bastasse lo studente, Neville comparirebbe con un voto solo. Il blocco qui sotto elenca i voti di Neville, ogni voto una volta sola. Neville ha un voto in ognuna delle quattro materie: prima di eseguire il blocco, prova a prevedere quante righe ha il risultato.
+
+```sql live dataset=archivista/pagella title="I voti di Neville"
+SELECT DISTINCT studente, voto FROM pagella
+WHERE studente = 'Neville Longbottom';
+```
+
+<Spoiler block>
+
+Tre righe: 10, 5 e 4. I voti sono quattro, ma Neville ha preso 5 in due materie, Incantesimi e Trasfigurazione, e `DISTINCT` elenca quella coppia una volta sola.
+
+</Spoiler>
+
+Le righe di Neville hanno lo stesso studente e voti diversi: sono un controesempio per `studente → voto`. Anche la materia da sola non basta, perché in Erbologia Neville ha 10 e Harry 6. Lo studente e la materia insieme, invece, determinano il voto: `(studente, materia) → voto`.
+
+La coppia di studente e materia è la chiave primaria della pagella, e non è un caso. La chiave ha un valore diverso in ogni riga, quindi due righe con lo stesso valore della chiave non possono esistere, e nessuna coppia di righe può smentire una dipendenza che parte dalla chiave. La chiave determina ogni colonna della relazione.
+
+Ecco le dipendenze che il dominio di Hogwarts stabilisce per la pagella, scritte con la freccia:
+
+- `(studente, materia) → voto`
+- `studente → casa`
+- `studente → anno` e `materia → professore`, finché la pagella riguarda un anno scolastico solo
+- `casa → colori_casa` e `casa → animale_casa`
+
+## Che cosa sa il DBMS
+
+Nella lezione precedente qualcuno ha modificato per sbaglio la casa di Neville, scrivendo `Tassofrasso` nella sola riga di Erbologia. Il blocco qui sotto ripete quella modifica, poi esegue la query del blocco "Gli studenti e le case". Nel risultato comparirà un controesempio per `studente → casa`. Prima di eseguire il blocco, prova a prevedere se questa volta a sbagliare è la dipendenza o sono i dati.
+
+```sql live dataset=archivista/pagella title="La casa di Neville modificata per sbaglio"
+UPDATE pagella SET casa = 'Tassofrasso'
+WHERE studente = 'Neville Longbottom' AND materia = 'Erbologia';
+SELECT DISTINCT studente, casa FROM pagella;
+```
+
+<Spoiler block>
+
+Il DBMS modifica una riga, e il risultato ne ha dieci: Neville compare due volte, con Tassofrasso e con Grifondoro. A sbagliare sono i dati: Neville è di Grifondoro, e la riga di Erbologia contiene un errore.
+
+</Spoiler>
+
+Un controesempio dice che la dipendenza e i dati non vanno d'accordo, e quale dei due sbaglia lo decide il dominio. Per la casa e l'anno sbagliava la regola, perché Fred Weasley è al terzo anno; per Neville sbagliano i dati. Il DBMS ha eseguito la modifica senza segnalare niente, perché nello schema della pagella la dipendenza `studente → casa` non è scritta da nessuna parte e il DBMS non la controlla.
+
+Proviamo con una dipendenza che parte dalla chiave primaria. Il blocco qui sotto inserisce nella pagella una seconda riga di Neville in Erbologia, con il voto 4, e si legge: inserisci nella relazione `pagella` questi valori, uno per colonna, nell'ordine dello schema. La nuova riga e quella già presente avrebbero lo stesso studente, la stessa materia e voti diversi: sarebbero un controesempio per `(studente, materia) → voto`. Prima di eseguire il blocco, prova a prevedere se il DBMS accetta la nuova riga.
+
+```sql live dataset=archivista/pagella title="Un secondo voto in Erbologia"
+INSERT INTO pagella
+VALUES ('Neville Longbottom', 1, 'Grifondoro', 'rosso e oro', 'leone', 'Erbologia', 'Sprout', 4);
+```
+
+<Spoiler block>
+
+Il DBMS rifiuta la riga con l'errore `UNIQUE constraint failed: pagella.studente, pagella.materia`: la coppia `Neville Longbottom`, `Erbologia` è già nella pagella.
+
+</Spoiler>
+
+È lo stesso tipo di errore che nella lezione "[Tradurre entità e associazioni in tabelle](./tradurre-in-tabelle.mdx)" ha fermato un secondo voto di Neville in Pozioni. La chiave primaria è l'unico vincolo della pagella che confronta una riga con le altre: per questo, nella pagella, il DBMS fa rispettare soltanto le dipendenze che partono dalla chiave. Le altre, da `studente → casa` a `casa → colori_casa`, il DBMS non le controlla, e le righe che le violano entrano senza errori.
+
+:::warning[Righe che rispettano una dipendenza non la dimostrano]
+
+- <Esito /> `SELECT DISTINCT materia, professore FROM pagella` dà una riga per materia: nella pagella di oggi la dipendenza `materia → professore` non ha controesempi.
+- <Esito ok={false} /> concluderne che ogni materia ha un solo professore: è falso nella relazione `insegnamento`, dove Difesa contro le Arti Oscure ne ha sei.
+
+Una query può trovare un controesempio, e allora la dipendenza o i dati sono sbagliati. Se non lo trova, la dipendenza vale nei dati di oggi; per sapere se vale sempre bisogna chiederlo al dominio.
+
+:::
+
+## La casa e l'animale
+
+Fra le dipendenze della pagella c'è anche `casa → animale_casa`. Controlla se i dati della pagella smentiscono questa dipendenza: modifica la query del blocco qui sotto perché elenchi le coppie di casa e animale, ogni coppia una volta sola, poi guarda se qualche casa compare con due animali.
+
+<Challenge>
+
+```sql live dataset=archivista/pagella title="La casa determina l'animale?"
+SELECT DISTINCT studente, casa FROM pagella;
+### POST
+SELECT DISTINCT casa, animale_casa FROM pagella;
+```
+
+<Hint>
+  Le colonne da elencare sono quelle della dipendenza: il determinante e la
+  colonna che dovrebbe dipendere dal determinante.
+</Hint>
+
+<Hint>
+  Il determinante è `casa`: mettilo al primo posto. Al secondo posto va la
+  colonna con l'animale della casa, che trovi nello schema della pagella.
+</Hint>
+
+<Solved>
+
+Il risultato ha quattro righe, una per casa: Grifondoro con il leone, Serpeverde con il serpente, Corvonero con l'aquila, Tassofrasso con il tasso. Nessuna casa compare due volte, quindi nei dati della pagella non c'è un controesempio.
+
+</Solved>
+
+<Answer>
+
+```sql
+SELECT DISTINCT casa, animale_casa FROM pagella;
+```
+
+La query elenca ogni coppia di casa e animale una volta sola. Se una casa comparisse con due animali, quelle due righe sarebbero un controesempio per `casa → animale_casa`.
+
+</Answer>
+
+</Challenge>
+
+Anche qui la conferma viene dal dominio: ogni casa di Hogwarts ha un solo animale nel suo stemma, e la pagella lo copia nelle righe di tutti gli studenti della casa.
+
+:::nutshell
+
+- Una dipendenza funzionale `A → B` dice che due righe con lo stesso valore di A hanno lo stesso valore di B. Il determinante A può essere una colonna o un gruppo di colonne, come studente e materia per il voto.
+- La freccia ha un verso: nella pagella `studente → casa` vale, `casa → studente` no.
+- Una dipendenza è un'affermazione sul dominio: nessuna quantità di righe che la rispettano la dimostra. Un controesempio dice che la dipendenza o i dati sono sbagliati, e quale dei due lo decide il dominio.
+- `SELECT DISTINCT` sulle colonne di una dipendenza la mette alla prova: se un valore del determinante compare con due valori diversi, c'è un controesempio.
+- La chiave primaria determina ogni colonna della relazione. Nella pagella le dipendenze che partono dalla chiave sono le sole che il DBMS fa rispettare; le altre, come `studente → casa`, le deve rispettare chi scrive i dati.
+
+:::
+
+<QuizDeck>
+
+<Quiz>
+  <QuizQuestion>
+    Su una pagella come quella di questa lezione, ma di un'altra scuola, una query mostra che ogni studente compare con un anno di corso solo. Che cosa si può concludere?
+  </QuizQuestion>
+
+  <QuizOption>
+    Che la dipendenza `studente → anno` è dimostrata.
+    <QuizFeedback>
+      Le righe di oggi non contengono un controesempio, ma una riga scritta domani potrebbe contenerlo. Per dire che una dipendenza vale sempre i dati non bastano: serve una regola del dominio.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    Che nei dati non c'è un controesempio per `studente → anno`, e che se la dipendenza valga sempre lo dice il dominio.
+    <QuizFeedback>
+      Esatto. In una pagella di un anno scolastico solo la dipendenza regge; in un archivio di più anni lo stesso studente comparirebbe al primo, al secondo e al terzo anno, come Difesa contro le Arti Oscure con sei professori.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Che la dipendenza `studente → anno` è falsa.
+    <QuizFeedback>
+      Per smentirla servirebbe un controesempio: lo stesso studente con due anni diversi. La query non ne ha trovati.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Che il DBMS rifiuterà ogni riga che viola la dipendenza.
+    <QuizFeedback>
+      In una pagella come questa il DBMS fa rispettare solo le dipendenze che partono dalla chiave primaria. Uno studente con due anni diversi in due righe entrerebbe senza errori, come Neville con due case.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    Nella pagella vale `studente → anno`. Vale anche `anno → studente`?
+  </QuizQuestion>
+
+  <QuizOption>
+    Sì: se lo studente determina l'anno, anche l'anno determina lo studente.
+    <QuizFeedback>
+      La freccia ha un verso. `studente → anno` dice che uno studente ha un anno solo, non che un anno ha uno studente solo.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    No: al primo anno ci sono più studenti, quindi lo stesso anno compare con studenti diversi.
+    <QuizFeedback>
+      Esatto. Harry e Draco sono tutti e due al primo anno: due righe con lo stesso anno e studenti diversi sono un controesempio per `anno → studente`.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Sì, perché `anno` e `studente` compaiono sempre nelle stesse righe.
+    <QuizFeedback>
+      Ogni riga della pagella contiene tutte le colonne. Una dipendenza non riguarda le colonne che stanno nella stessa riga, ma quello che succede fra due righe con lo stesso determinante.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Non si può dire senza eseguire una query.
+    <QuizFeedback>
+      Il controesempio è già nei dati di questa lezione: Harry e Draco sono tutti e due al primo anno.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    Quale di queste dipendenze della pagella il DBMS fa rispettare?
+  </QuizQuestion>
+
+  <QuizOption>
+    `studente → casa`
+    <QuizFeedback>
+      Il DBMS ha accettato `Tassofrasso` nella sola riga di Erbologia, e Neville si è ritrovato con due case. Nello schema la dipendenza non è scritta da nessuna parte.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    `materia → professore`
+    <QuizFeedback>
+      Nessun vincolo della pagella lega la materia al professore: un aggiornamento che cambia il professore in una sola riga di Pozioni passerebbe senza errori.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    `(studente, materia) → voto`
+    <QuizFeedback>
+      Esatto. Studente e materia sono la chiave primaria: un secondo voto di Neville in Erbologia viene rifiutato con `UNIQUE constraint failed`.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    `casa → colori_casa`
+    <QuizFeedback>
+      I colori di Grifondoro sono scritti in 24 righe, e nessun vincolo impedisce di cambiarli in una sola: il DBMS lascerebbe a Grifondoro due coppie di colori.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+</QuizDeck>
+
+:::tip[La prossima lezione]
+
+Delle dipendenze della pagella una sola ha bisogno di tutta la chiave, quella del voto, e il voto era l'unica colonna che non compariva nelle anomalie. La prossima lezione, "Prima, seconda e terza forma normale", dà un nome a ogni tipo di dipendenza che causa le anomalie, e un rimedio.
+
+:::

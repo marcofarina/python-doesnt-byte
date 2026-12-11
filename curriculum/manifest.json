@@ -34,7 +34,8 @@
       "archivista/il-valore-null",
       "apprendista/archivista/dal-modello-allo-schema/il-valore-null/esercizio-registro-lega",
       "archivista/le-anomalie",
-      "archivista/colonne-che-ammettono-null"
+      "archivista/colonne-che-ammettono-null",
+      "archivista/le-dipendenze-funzionali"
     ]
   }
 }
