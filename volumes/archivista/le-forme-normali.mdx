@@ -15,7 +15,7 @@ A non-key field must provide a fact about the key, the whole key, and nothing bu
 
 </Epigraph>
 
-Alla fine della lezione precedente abbiamo scritto con la freccia le dipendenze della pagella, da `(studente, materia) → voto` a `casa → animale_casa`. Nelle anomalie della pagella erano coinvolte la casa di Neville, il professore di Difesa contro le Arti Oscure e i colori di Corvonero; il voto non lo era mai. In questa lezione cerchiamo che cosa distingue la dipendenza del voto dalle altre, e come si cambia lo schema perché le altre colonne smettano di causare anomalie.
+Alla fine della lezione precedente abbiamo scritto con la freccia le dipendenze della pagella, da `(studente, materia) → voto` a `casa → animale_casa`. Nelle anomalie della pagella erano coinvolte la casa di Neville, il professore di Difesa contro le Arti Oscure e i colori di Corvonero; il voto non lo era mai. In questa lezione cerchiamo che cosa distingue la dipendenza del voto dalle altre e come si cambia lo schema perché le altre colonne smettano di causare anomalie.
 
 :::prereq
 
@@ -29,7 +29,7 @@ Alla fine della lezione precedente abbiamo scritto con la freccia le dipendenze 
 :::learn
 
 - Dire, per ogni dipendenza di una relazione, se parte da tutta la chiave, da una parte della chiave o da una colonna fuori dalla chiave
-- Riconoscere se una relazione è in seconda e in terza forma normale, e nominare la dipendenza che la ferma
+- Riconoscere se una relazione è in seconda e in terza forma normale e nominare la dipendenza che la ferma
 - Decomporre una relazione su una dipendenza, lasciando il determinante come chiave esterna
 - Prevedere quali anomalie restano dopo la seconda forma normale e quali dopo la terza
 
@@ -41,7 +41,7 @@ Per capire che cosa distingue il voto dalle altre colonne, mettiamo le dipendenz
 
 <Schema def="pagella([studente], anno, casa, colori_casa, animale_casa, [materia], professore, voto)" />
 
-Ogni cella della pagella contiene già un valore atomico, e una relazione così si dice in prima forma normale. Le forme normali sono regole sullo schema di una relazione, numerate in ordine: la prima si controlla cella per cella, la seconda e la terza sulle dipendenze.
+Ogni cella della pagella contiene già un valore atomico. Una relazione così si dice in prima forma normale. Le forme normali sono regole sullo schema di una relazione, numerate in ordine: la prima si controlla cella per cella, la seconda e la terza sulle dipendenze.
 
 Una dipendenza si può disegnare sullo schema come una freccia che parte dal determinante, la colonna scritta a sinistra della freccia, e arriva alla colonna determinata, come la casa in `studente → casa`. La figura qui sotto disegna le dipendenze della pagella un gruppo alla volta.
 
@@ -53,7 +53,7 @@ Il voto, l'unica colonna a cui arriva una freccia da tutta la chiave, è anche l
 
 ## Le frecce che partono da metà chiave
 
-La chiave della pagella ha due colonne, e cominciamo dalle frecce che partono da una sola delle due, cioè da metà chiave. Prendiamo `studente → casa`. La pagella ha una riga per ogni studente e ogni materia, ma la casa dipende soltanto dallo studente: per questo la pagella scrive la casa di Neville una volta per materia, quattro volte, e cambiando la casa in una sola delle quattro righe Neville risultava in due case. Allo stesso modo `materia → professore` costringe a scrivere il professore di una materia in una riga che contiene anche uno studente e un voto: finché nessuno studente aveva un voto in Difesa contro le Arti Oscure, non c'era una riga in cui scrivere Quirrell.
+La chiave della pagella ha due colonne. Cominciamo dalle frecce che partono da una sola delle due, cioè da metà chiave. Prendiamo `studente → casa`. La pagella ha una riga per ogni studente e ogni materia, ma la casa dipende soltanto dallo studente: per questo la pagella scrive la casa di Neville una volta per materia, quattro volte. Cambiando la casa in una sola delle quattro righe, Neville risultava in due case. Allo stesso modo `materia → professore` costringe a scrivere il professore di una materia in una riga che contiene anche uno studente e un voto: finché nessuno studente aveva un voto in Difesa contro le Arti Oscure, non c'era una riga in cui scrivere Quirrell.
 
 :::definition[Seconda forma normale]
 
@@ -73,7 +73,7 @@ Per portare la pagella in seconda forma normale, le colonne determinate da ogni 
 
 - `voto.studente` si riferisce a `studente.nome`, e `voto.materia` a `materia.nome`.
 
-Nella relazione `studente` ogni riga è uno studente, e la colonna che nella pagella era `studente` si chiama `nome`; lo stesso vale per la materia. La decomposizione sullo studente ha portato nella relazione `studente` anche i colori e l'animale della casa: dipendono dalla casa, e la casa dallo studente, quindi anche `studente → colori_casa` e `studente → animale_casa` sono dipendenze parziali della pagella.
+Nella relazione `studente` ogni riga è uno studente. La colonna che nella pagella era `studente` qui si chiama `nome`; lo stesso vale per la materia. La decomposizione sullo studente ha portato nella relazione `studente` anche i colori e l'animale della casa: dipendono dalla casa, e la casa dallo studente, quindi anche `studente → colori_casa` e `studente → animale_casa` sono dipendenze parziali della pagella.
 
 La relazione `voto` ha la chiave della pagella e il voto, l'unica colonna che dipendeva da tutta la chiave. Il blocco qui sotto mostra le relazioni `studente` e `materia`; la relazione `voto` ha 36 righe, una per voto, come la pagella.
 
@@ -93,7 +93,7 @@ WHERE nome = 'Neville Longbottom';
 
 <Spoiler block>
 
-Il DBMS modifica una riga, e la seconda istruzione elenca una casa sola, Tassofrasso. Nella relazione `studente` la casa di Neville è scritta in una riga sola, e una modifica la cambia tutta: Neville non può risultare in due case. La modifica resta sbagliata, ma per correggerla basta un'altra modifica di una riga.
+Il DBMS modifica una riga. La seconda istruzione elenca una casa sola, Tassofrasso. Nella relazione `studente` la casa di Neville è scritta in una riga sola, quindi una modifica la cambia tutta: Neville non può risultare in due case. La modifica resta sbagliata, ma per correggerla basta un'altra modifica di una riga.
 
 </Spoiler>
 
@@ -107,7 +107,7 @@ SELECT * FROM materia;
 
 <Spoiler block>
 
-Il DBMS accetta la riga, e la relazione `materia` ha cinque righe: l'ultima è Difesa contro le Arti Oscure con Quirrell. La relazione `materia` non ha colonne per lo studente o per il voto, e la materia può essere registrata anche se nessuno ha ancora un voto.
+Il DBMS accetta la riga. Ora la relazione `materia` ha cinque righe: l'ultima è Difesa contro le Arti Oscure con Quirrell. La relazione `materia` non ha colonne per lo studente o per il voto, quindi la materia può essere registrata anche se nessuno ha ancora un voto.
 
 </Spoiler>
 
@@ -120,7 +120,7 @@ SELECT * FROM studente WHERE nome = 'Padma Patil';
 
 <Spoiler block>
 
-Il DBMS cancella quattro righe dalla relazione `voto`, e la riga di Padma è ancora nella relazione `studente`: primo anno, Corvonero, blu e bronzo, aquila. Cancellare i voti non tocca la relazione `studente`.
+Il DBMS cancella quattro righe dalla relazione `voto`, ma la riga di Padma è ancora nella relazione `studente`: primo anno, Corvonero, blu e bronzo, aquila. Cancellare i voti non tocca la relazione `studente`.
 
 </Spoiler>
 
@@ -140,18 +140,18 @@ SELECT DISTINCT casa, colori_casa, animale_casa FROM studente;
 
 <Spoiler block>
 
-Il DBMS cancella quattro righe dalla relazione `voto` e una dalla relazione `studente`, e la terza istruzione elenca tre case: Grifondoro, Serpeverde e Tassofrasso. Corvonero è sparita con Padma, con i colori blu e bronzo e l'aquila.
+Il DBMS cancella quattro righe dalla relazione `voto` e una dalla relazione `studente`. La terza istruzione elenca tre case: Grifondoro, Serpeverde e Tassofrasso. Corvonero è sparita con Padma, con i colori blu e bronzo e l'aquila.
 
 </Spoiler>
 
-Come nella pagella, i colori e l'animale di Corvonero erano scritti solo nella riga di Padma, e sono scomparsi con lei. Resta anche l'anomalia di aggiornamento, su meno righe. Il blocco qui sotto conta le righe della relazione `studente` in cui i colori della casa sono `rosso e oro`; nella pagella erano 24, sei studenti di Grifondoro per quattro materie. Prima di eseguire il blocco, prova a prevedere quante sono adesso.
+Come nella pagella, i colori e l'animale di Corvonero erano scritti solo nella riga di Padma e sono scomparsi con lei. Resta anche l'anomalia di aggiornamento, su meno righe. Il blocco qui sotto conta le righe della relazione `studente` in cui i colori della casa sono `rosso e oro`; nella pagella erano 24, sei studenti di Grifondoro per quattro materie. Prima di eseguire il blocco, prova a prevedere quante sono adesso.
 
 ```sql live dataset=archivista/pagella-seconda title="Quante volte è scritto rosso e oro"
 SELECT count(*) FROM studente
 WHERE colori_casa = 'rosso e oro';
 ```
 
-Il conteggio dà <Spoiler>sei righe, una per ogni studente di Grifondoro</Spoiler>. Per cambiare i colori di Grifondoro bisognerebbe aggiornare ancora sei righe, e se una restasse indietro Grifondoro avrebbe due coppie di colori.
+Il conteggio dà <Spoiler>sei righe, una per ogni studente di Grifondoro</Spoiler>. Per cambiare i colori di Grifondoro bisognerebbe aggiornare ancora sei righe e, se una restasse indietro, Grifondoro avrebbe due coppie di colori.
 
 I colori e l'animale dipendono dalla chiave della relazione `studente` solo attraverso la casa: dal nome dello studente si ricava la casa, `nome → casa`, e dalla casa i colori, `casa → colori_casa`.
 
@@ -163,7 +163,7 @@ Una relazione è in **terza forma normale** se è in seconda forma normale e nes
 
 :::
 
-Il rimedio è la stessa decomposizione della seconda forma normale, con la casa come determinante: i colori e l'animale vanno in una relazione `casa`, con il nome della casa come chiave, e nella relazione `studente` la casa resta come chiave esterna. Nella relazione `casa` le due colonne perdono il suffisso `_casa`, che lì sarebbe superfluo. Le quattro relazioni che risultano sono queste:
+Il rimedio è la stessa decomposizione della seconda forma normale, con la casa come determinante: i colori e l'animale vanno in una relazione `casa`, con il nome della casa come chiave. Nella relazione `studente` la casa resta come chiave esterna. Nella relazione `casa` le due colonne perdono il suffisso `_casa`, che lì sarebbe superfluo. Le quattro relazioni che risultano sono queste:
 
 <Schema def="casa([nome], colori, animale)" />
 
@@ -185,14 +185,14 @@ SELECT * FROM casa;
 
 <Spoiler block>
 
-Il DBMS cancella i quattro voti e la riga di Padma, e la relazione `casa` ha ancora quattro righe: Corvonero c'è, con blu e bronzo e l'aquila. La riga di Padma conteneva solo il nome della casa, e i colori e l'animale di Corvonero sono scritti nella relazione `casa`, che la cancellazione non tocca.
+Il DBMS cancella i quattro voti e la riga di Padma, ma la relazione `casa` ha ancora quattro righe: Corvonero c'è, con blu e bronzo e l'aquila. La riga di Padma conteneva solo il nome della casa: i colori e l'animale di Corvonero sono scritti nella relazione `casa`, che la cancellazione non tocca.
 
 </Spoiler>
 
 :::warning[Una chiave di una colonna sola non basta per la terza forma normale]
 
 - <Esito /> una relazione che ha come unica chiave una colonna sola è in seconda forma normale: una chiave di una colonna non ha parti.
-- <Esito ok={false} /> concluderne che è anche in terza: la relazione `studente(nome, anno, casa, colori_casa, animale_casa)` ha la chiave `nome`, e cancellando Padma perde i colori e l'animale di Corvonero, per `casa → colori_casa`.
+- <Esito ok={false} /> concluderne che è anche in terza: la relazione `studente(nome, anno, casa, colori_casa, animale_casa)` ha la chiave `nome` e, cancellando Padma, perde i colori e l'animale di Corvonero, per `casa → colori_casa`.
 
 :::
 
@@ -213,8 +213,8 @@ Nella lezione "[Entità e attributi](./entita-e-attributi.mdx)" la casa era dive
 :::nutshell
 
 - La prima forma normale chiede un valore atomico in ogni cella: la pagella la rispettava già.
-- Una dipendenza parziale parte da una parte della chiave, come `studente → casa` nella pagella. La seconda forma normale le vieta, e toglie le anomalie della casa di Neville, di Difesa e dei voti di Padma.
-- Una dipendenza transitiva parte da una colonna fuori dalla chiave, come `casa → colori_casa` nella relazione `studente`. La terza forma normale le vieta, e toglie l'anomalia di Corvonero.
+- Una dipendenza parziale parte da una parte della chiave, come `studente → casa` nella pagella. La seconda forma normale le vieta e toglie le anomalie della casa di Neville, di Difesa e dei voti di Padma.
+- Una dipendenza transitiva parte da una colonna fuori dalla chiave, come `casa → colori_casa` nella relazione `studente`. La terza forma normale le vieta e toglie l'anomalia di Corvonero.
 - Il rimedio è lo stesso per le due forme: decomporre, cioè portare il determinante e le colonne che determina in una relazione nuova, dove il determinante è la chiave, e lasciarlo nella relazione di partenza come chiave esterna.
 - Una relazione che ha come unica chiave una colonna sola è in seconda forma normale, ma non per questo in terza.
 
@@ -224,41 +224,41 @@ Nella lezione "[Entità e attributi](./entita-e-attributi.mdx)" la casa era dive
 
 <Quiz>
   <QuizQuestion>
-    Nella relazione iscrizione_club(<u>studente</u>, <u>club</u>, aula) della lezione "Le anomalie" la chiave è formata da `studente` e `club`, ogni iscrizione riporta l'aula in cui si riunisce il club, e vale `club → aula`. Quale forma normale viola la relazione?
+    Nella relazione iscrizione_club(<u>studente</u>, <u>club</u>, aula) della lezione "Le anomalie" la chiave è formata da `studente` e `club`, ogni iscrizione riporta l'aula in cui si riunisce il club. Vale `club → aula`. Quale forma normale viola la relazione?
   </QuizQuestion>
 
   <QuizOption>
     La terza, perché l'aula dipende da un'altra colonna.
     <QuizFeedback>
-      L'aula dipende da `club`, che non è una colonna fuori dalla chiave: è una delle due colonne della chiave. Una dipendenza da una parte della chiave è parziale, e la vieta la seconda forma normale.
+      L'aula dipende da `club`, che non è una colonna fuori dalla chiave: è una delle due colonne della chiave. Una dipendenza da una parte della chiave è parziale: la vieta la seconda forma normale.
     </QuizFeedback>
   </QuizOption>
 
   <QuizOption correct>
     La seconda, perché `club` è una parte della chiave.
     <QuizFeedback>
-      Esatto. La chiave è la coppia `studente`, `club`, e l'aula dipende soltanto dal club: è una dipendenza parziale, come `materia → professore` nella pagella.
+      Esatto. La chiave è la coppia `studente`, `club`, ma l'aula dipende soltanto dal club: è una dipendenza parziale, come `materia → professore` nella pagella.
     </QuizFeedback>
   </QuizOption>
 
   <QuizOption>
     La prima, perché l'aula si ripete in più righe.
     <QuizFeedback>
-      La prima forma normale riguarda le celle: ognuna deve contenere un valore atomico, e l'aula lo è. Il valore ripetuto in più righe è il segno di una dipendenza che non parte da tutta la chiave.
+      La prima forma normale riguarda le celle: ognuna deve contenere un valore atomico, come l'aula. Il valore ripetuto in più righe è il segno di una dipendenza che non parte da tutta la chiave.
     </QuizFeedback>
   </QuizOption>
 
   <QuizOption>
     Nessuna: la relazione ha una chiave primaria e un valore per cella.
     <QuizFeedback>
-      Una chiave e un valore per cella bastano per la prima forma normale. Per la seconda nessuna colonna fuori dalla chiave deve dipendere da una sua parte, e l'aula dipende dal club.
+      Una chiave e un valore per cella bastano per la prima forma normale. Per la seconda nessuna colonna fuori dalla chiave deve dipendere da una sua parte, ma l'aula dipende dal club.
     </QuizFeedback>
   </QuizOption>
 </Quiz>
 
 <Quiz>
   <QuizQuestion>
-    Una relazione ha come unica chiave una colonna sola, e ogni sua cella contiene un valore atomico. Che cosa si può dire delle sue forme normali?
+    Una relazione ha come unica chiave una colonna sola e un valore atomico in ogni cella. Che cosa si può dire delle sue forme normali?
   </QuizQuestion>
 
   <QuizOption>
@@ -269,16 +269,16 @@ Nella lezione "[Entità e attributi](./entita-e-attributi.mdx)" la casa era dive
   </QuizOption>
 
   <QuizOption correct>
-    Che è in seconda forma normale, e per la terza bisogna guardare le dipendenze fra le colonne fuori dalla chiave.
+    Che è in seconda forma normale; per la terza bisogna guardare le dipendenze fra le colonne fuori dalla chiave.
     <QuizFeedback>
-      Esatto. Una chiave di una colonna non ha parti, e nessuna dipendenza può essere parziale. Una dipendenza transitiva, come `casa → colori_casa` nella relazione `studente`, resta possibile.
+      Esatto. Una chiave di una colonna non ha parti, quindi nessuna dipendenza può essere parziale. Una dipendenza transitiva, come `casa → colori_casa` nella relazione `studente`, resta possibile.
     </QuizFeedback>
   </QuizOption>
 
   <QuizOption>
     Che non può essere in seconda forma normale.
     <QuizFeedback>
-      Per violare la seconda forma normale serve una dipendenza da una parte della chiave, e una chiave di una colonna sola non ha parti: la relazione è in seconda forma normale.
+      Per violare la seconda forma normale serve una dipendenza da una parte della chiave, ma una chiave di una colonna sola non ha parti: la relazione è in seconda forma normale.
     </QuizFeedback>
   </QuizOption>
 
@@ -298,7 +298,7 @@ Nella lezione "[Entità e attributi](./entita-e-attributi.mdx)" la casa era dive
   <QuizOption>
     Correggere la casa di Neville.
     <QuizFeedback>
-      La casa di Neville è scritta in una riga sola della relazione `studente`: una modifica la cambia del tutto, e Neville non può avere due case.
+      La casa di Neville è scritta in una riga sola della relazione `studente`: una modifica la cambia del tutto, quindi Neville non può avere due case.
     </QuizFeedback>
   </QuizOption>
 
@@ -328,6 +328,6 @@ Nella lezione "[Entità e attributi](./entita-e-attributi.mdx)" la casa era dive
 
 :::tip[La prossima lezione]
 
-In questa lezione le dipendenze della pagella le conoscevamo già, e la pagella era già in prima forma normale. La prossima lezione, "Normalizzare uno schema esistente", parte da uno schema nuovo, il ricettario della classe di Pozioni, che non rispetta nessuna delle tre forme normali, e lo porta in terza forma normale un passo alla volta.
+In questa lezione partivamo da una pagella già in prima forma normale, con le dipendenze già scritte. La prossima lezione, "Normalizzare uno schema esistente", parte da uno schema nuovo, il ricettario della classe di Pozioni, che non rispetta nessuna delle tre forme normali, e lo porta in terza forma normale un passo alla volta.
 
 :::
