@@ -12,6 +12,7 @@
  *     ->  static/sql-datasets/archivista/corsi-colonna.sql
  *     ->  static/sql-datasets/archivista/iscrizione.sql
  *     ->  static/sql-datasets/archivista/patronus.sql
+ *     ->  static/sql-datasets/archivista/pagella-per-studente.sql
  *     ->  static/sql-datasets/archivista/pagella.sql
  *     ->  static/sql-datasets/archivista/pagella-seconda.sql
  *     ->  static/sql-datasets/archivista/pagella-terza.sql
@@ -38,6 +39,8 @@
  * pagella: una relazione sola con tutto ciò che serve a stampare le pagelle
  * (studente, casa con colori e animale, materia con professore, voto), una
  * riga per voto; ha le tre anomalie e rispetta tutte le regole del capitolo 3.
+ * pagella-per-studente: la stessa pagella prima della prima forma normale, una
+ * riga per studente con materie, professori e voti in una cella ciascuno.
  * pagella-seconda / pagella-terza: la stessa pagella dopo la seconda e dopo la
  * terza forma normale (studente + materia + voto; poi anche casa).
  * insegnamento: chi ha insegnato Pozioni, Difesa contro le Arti Oscure e
@@ -516,6 +519,45 @@ ${righe};
 `;
 }
 
+function pagellaPerStudente(studenti, case_) {
+  controllaVoti(studenti);
+  const casa = new Map(case_.map((c) => [c.nome, c]));
+  const materie = MATERIE.map(([m]) => m).join(', ');
+  const professori = MATERIE.map(([, p]) => p).join(', ');
+  const righe = studenti
+    .map((s) => {
+      const c = casa.get(s.casa);
+      const voti = VOTI[s.nome].join(', ');
+      return `    (${q(s.nome)}, ${s.anno}, ${q(s.casa)}, ${q(c.colori)}, ${q(c.animale)}, ${q(materie)}, ${q(professori)}, ${q(voti)})`;
+    })
+    .join(',\n');
+
+  return `-- Dataset «pagella-per-studente» — Volume 3, lezione «Prima, seconda e terza
+-- forma normale». La pagella prima della prima forma normale: una riga per
+-- studente, come una pagella di carta, con materie, professori e voti scritti
+-- in una cella ciascuno, nello stesso ordine. Nessuna cella è uguale a
+-- 'Pozioni'; una riga per studente e materia dà il dataset «pagella».
+--
+-- FILE GENERATO da scripts/archivio-sql.mjs a partire da
+-- static/archivio/hogwarts/{studenti,case}.json e da MATERIE e VOTI nello
+-- script. Non modificarlo a mano: lancia \`npm run archivio:sql\`.
+
+CREATE TABLE pagella (
+    studente      TEXT    PRIMARY KEY,
+    anno          INTEGER NOT NULL,
+    casa          TEXT    NOT NULL,
+    colori_casa   TEXT    NOT NULL,
+    animale_casa  TEXT    NOT NULL,
+    materie       TEXT    NOT NULL,
+    professori    TEXT    NOT NULL,
+    voti          TEXT    NOT NULL
+);
+
+INSERT INTO pagella (studente, anno, casa, colori_casa, animale_casa, materie, professori, voti) VALUES
+${righe};
+`;
+}
+
 function pagellaSeconda(studenti, case_) {
   const righe = righePagella(studenti, case_);
   const righeStudenti = studenti
@@ -987,6 +1029,7 @@ function generate() {
     'corsi-colonna.sql': corsiColonna(studenti),
     'iscrizione.sql': iscrizione(studenti),
     'patronus.sql': patronus(case_),
+    'pagella-per-studente.sql': pagellaPerStudente(studenti, case_),
     'pagella.sql': pagella(studenti, case_),
     'pagella-seconda.sql': pagellaSeconda(studenti, case_),
     'pagella-terza.sql': pagellaTerza(studenti, case_),

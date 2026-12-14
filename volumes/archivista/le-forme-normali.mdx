@@ -1,7 +1,7 @@
 ---
 title: Prima, seconda e terza forma normale
 sidebar_position: 19
-description: Le forme normali non sono un rituale da applicare in ordine. Ognuna vieta un tipo di dipendenza e toglie le anomalie che quella dipendenza causa. Lo vediamo decomponendo la pagella di Hogwarts, prima sulle dipendenze dallo studente e dalla materia, poi su quella dalla casa.
+description: Le forme normali non sono un rituale da applicare in ordine. Ognuna vieta una cosa precisa dello schema e toglie i problemi che quella cosa causa, la prima le celle con più valori, la seconda e la terza due tipi di dipendenza. Lo vediamo sulla pagella di Hogwarts, dalla versione con una riga per studente fino a quattro relazioni.
 database: archivista/pagella-seconda
 ---
 
@@ -15,7 +15,7 @@ A non-key field must provide a fact about the key, the whole key, and nothing bu
 
 </Epigraph>
 
-Alla fine della lezione precedente abbiamo scritto con la freccia le dipendenze della pagella, da `(studente, materia) → voto` a `casa → animale_casa`. Nelle anomalie della pagella erano coinvolte la casa di Neville, il professore di Difesa contro le Arti Oscure e i colori di Corvonero; il voto non lo era mai. In questa lezione cerchiamo che cosa distingue la dipendenza del voto dalle altre e come si cambia lo schema perché le altre colonne smettano di causare anomalie.
+Alla fine della lezione precedente abbiamo scritto con la freccia le dipendenze della pagella, da `(studente, materia) → voto` a `casa → animale_casa`. Nelle anomalie della pagella erano coinvolte la casa di Neville, il professore di Difesa contro le Arti Oscure e i colori di Corvonero; il voto non lo era mai. In questa lezione cerchiamo che cosa distingue la dipendenza del voto dalle altre e come si cambia lo schema perché le altre colonne smettano di causare anomalie. Prima, però, vediamo perché la pagella ha una riga per ogni studente e ogni materia.
 
 :::prereq
 
@@ -28,12 +28,53 @@ Alla fine della lezione precedente abbiamo scritto con la freccia le dipendenze 
 
 :::learn
 
+- Riconoscere una cella con più valori e portare la relazione in prima forma normale, con una riga per ogni valore
 - Dire, per ogni dipendenza di una relazione, se parte da tutta la chiave, da una parte della chiave o da una colonna fuori dalla chiave
-- Riconoscere se una relazione è in seconda e in terza forma normale e nominare la dipendenza che la ferma
+- Riconoscere se una relazione è in prima, seconda e terza forma normale e dire che cosa la ferma: una cella con più valori o una dipendenza
 - Decomporre una relazione su una dipendenza, lasciando il determinante come chiave esterna
 - Prevedere quali anomalie restano dopo la seconda forma normale e quali dopo la terza
 
 :::
+
+## Una riga per studente
+
+La pagella delle lezioni precedenti ha una riga per ogni studente e ogni materia: 36 righe per nove studenti. Immaginiamo che la segreteria l'avesse copiata dalle pagelle di carta, una riga per studente, con le materie, i professori e i voti di ogni studente scritti in tre celle, nello stesso ordine. Il blocco qui sotto mostra questa versione della pagella.
+
+```sql live dataset=archivista/pagella-per-studente hideQuery
+SELECT studente, materie, professori, voti FROM pagella;
+```
+
+Il voto di Neville in Pozioni è il terzo numero della cella `voti`, perché Pozioni è la terza materia della cella `materie`. Il prossimo blocco si legge: gli studenti della pagella per cui la colonna `materie` vale `Pozioni`. Tutti e nove gli studenti seguono Pozioni: prima di eseguire il blocco, prova a prevedere quante righe dà.
+
+```sql live dataset=archivista/pagella-per-studente title="Chi segue Pozioni"
+SELECT studente FROM pagella
+WHERE materie = 'Pozioni';
+```
+
+<Spoiler block>
+
+Il blocco non dà righe: nessuna cella `materie` vale `Pozioni`, perché ognuna contiene il testo `Erbologia, Incantesimi, Pozioni, Trasfigurazione`, quattro materie in una cella. Una domanda su una materia sola, o sul voto di una materia, non ha una cella che contenga solo quella materia o solo quel voto.
+
+</Spoiler>
+
+:::definition[Prima forma normale]
+
+Una relazione è in **prima forma normale** se ogni sua cella contiene un valore atomico: un valore solo, che il database non ha bisogno di scomporre per rispondere alle domande del dominio. La pagella con una riga per studente non è in prima forma normale: per sapere chi segue Pozioni bisogna scomporre la cella `materie`.
+
+:::
+
+Per portare la pagella in prima forma normale si scrive una riga per ogni valore: una riga per ogni studente e ogni materia, con la materia, il professore e il voto in tre celle da un valore ciascuna. Nove studenti per quattro materie danno 36 righe: è la pagella delle lezioni precedenti. Il blocco qui sotto mostra le righe di Harry. Nella pagella con una riga per studente Harry aveva una riga sola: prima di eseguire il blocco, prova a prevedere quante ne ha adesso.
+
+```sql live dataset=archivista/pagella title="Le righe di Harry"
+SELECT studente, materia, voto FROM pagella
+WHERE studente = 'Harry Potter';
+```
+
+<Spoiler block>
+
+Quattro righe, una per materia. Il nome dello studente non basta più a distinguere una riga dall'altra: la chiave della pagella diventa la coppia di `studente` e `materia`. La chiave di due colonne nasce dalla prima forma normale; da quella chiave partono le dipendenze della prossima sezione.
+
+</Spoiler>
 
 ## Le frecce della pagella
 
@@ -41,7 +82,7 @@ Per capire che cosa distingue il voto dalle altre colonne, mettiamo le dipendenz
 
 <Schema def="pagella([studente], anno, casa, colori_casa, animale_casa, [materia], professore, voto)" />
 
-Ogni cella della pagella contiene già un valore atomico. Una relazione così si dice in prima forma normale. Le forme normali sono regole sullo schema di una relazione, numerate in ordine: la prima si controlla cella per cella, la seconda e la terza sulle dipendenze.
+Le forme normali sono regole sullo schema di una relazione, numerate in ordine: la prima si controlla cella per cella, la seconda e la terza sulle dipendenze.
 
 Una dipendenza si può disegnare sullo schema come una freccia che parte dal determinante, la colonna scritta a sinistra della freccia, e arriva alla colonna determinata, come la casa in `studente → casa`. La figura qui sotto disegna le dipendenze della pagella un gruppo alla volta.
 
@@ -57,7 +98,7 @@ La chiave della pagella ha due colonne. Cominciamo dalle frecce che partono da u
 
 :::definition[Seconda forma normale]
 
-Una **dipendenza parziale** è una dipendenza il cui determinante è una parte della chiave e non la chiave intera. Nella pagella sono parziali `studente → anno`, `studente → casa` e `materia → professore`.
+Una **dipendenza parziale** è una dipendenza il cui determinante è una parte della chiave e non la chiave intera. Nella figura sono parziali le frecce `studente → anno`, `studente → casa` e `materia → professore`.
 
 Una relazione è in **seconda forma normale** se è in prima forma normale e nessuna colonna fuori dalla chiave dipende da una parte della chiave. La pagella non è in seconda forma normale.
 
@@ -124,7 +165,7 @@ Il DBMS cancella quattro righe dalla relazione `voto`, ma la riga di Padma è an
 
 </Spoiler>
 
-Nella seconda forma normale le tre operazioni non fanno più danni: ognuna cambia i dati di una relazione sola, dove il fatto da cambiare è scritto una volta.
+Nella seconda forma normale nessuna delle tre operazioni lascia più Neville in due case, Difesa senza posto o Padma cancellata con i suoi voti: ognuna cambia i dati di una relazione sola, dove il fatto da cambiare è scritto una volta.
 
 ## Le frecce che partono da fuori
 
@@ -189,38 +230,74 @@ Il DBMS cancella i quattro voti e la riga di Padma, ma la relazione `casa` ha an
 
 </Spoiler>
 
+Nelle quattro relazioni nessuna delle operazioni della pagella lascia più un'anomalia: ogni fatto è scritto una volta sola, nella relazione che ha per chiave il suo determinante.
+
 :::warning[Una chiave di una colonna sola non basta per la terza forma normale]
 
-- <Esito /> una relazione che ha come unica chiave una colonna sola è in seconda forma normale: una chiave di una colonna non ha parti.
+- <Esito /> una relazione in prima forma normale che ha come unica chiave una colonna sola è in seconda forma normale: una chiave di una colonna non ha parti.
 - <Esito ok={false} /> concluderne che è anche in terza: la relazione `studente(nome, anno, casa, colori_casa, animale_casa)` ha la chiave `nome` e, cancellando Padma, perde i colori e l'animale di Corvonero, per `casa → colori_casa`.
 
 :::
 
 ## Una forma per ogni anomalia
 
-La tabella qui sotto mette in fila le anomalie che ogni forma normale ha tolto dalla pagella.
+La tabella qui sotto mette in fila i problemi che ogni forma normale ha tolto dalla pagella.
 
-| Forma normale | Che cosa vieta | Anomalie della pagella che toglie |
+| Forma normale | Che cosa vieta | Che cosa toglie dalla pagella |
 | --- | --- | --- |
-| prima | più valori nella stessa cella | nessuna: la pagella era già in prima forma normale |
+| prima | più valori nella stessa cella | la ricerca degli studenti di Pozioni che non trova nessuno |
 | seconda | una colonna fuori dalla chiave che dipende da una parte della chiave | Neville in due case, Difesa contro le Arti Oscure che non si può registrare senza voti, Padma cancellata con i suoi voti |
 | terza | una colonna fuori dalla chiave che dipende da un'altra colonna fuori dalla chiave | i colori e l'animale di Corvonero cancellati con Padma, i colori di una casa ripetuti per ogni studente |
 
-Per dire in quale forma normale è una relazione si trova la chiave, poi si guarda il determinante di ogni dipendenza. Se il determinante è tutta la chiave, la dipendenza va bene; se è una parte della chiave, la relazione non è in seconda forma normale; se è una colonna fuori dalla chiave, la relazione non è in terza.
+Per dire in quale forma normale è una relazione si guardano prima le celle: una cella con più valori la ferma prima della prima forma normale. Poi si trova la chiave e si guarda il determinante di ogni dipendenza. Se il determinante è tutta la chiave, la dipendenza va bene; se è una parte della chiave, la relazione non è in seconda forma normale; se è una colonna fuori dalla chiave, la relazione non è in terza.
 
 Nella lezione "[Entità e attributi](./entita-e-attributi.mdx)" la casa era diventata una tabella propria perché Corvonero spariva con Padma. Adesso quella scelta ha un nome: la prima tabella `studente`, con i colori e l'animale, non era in terza forma normale, per la dipendenza `casa → colori_casa`.
 
 :::nutshell
 
-- La prima forma normale chiede un valore atomico in ogni cella: la pagella la rispettava già.
+- La prima forma normale chiede un valore atomico in ogni cella. La pagella con materie e voti in una cella sola non la rispettava: una riga per ogni studente e materia la porta in prima forma normale e le dà la chiave di due colonne.
 - Una dipendenza parziale parte da una parte della chiave, come `studente → casa` nella pagella. La seconda forma normale le vieta e toglie le anomalie della casa di Neville, di Difesa e dei voti di Padma.
 - Una dipendenza transitiva parte da una colonna fuori dalla chiave, come `casa → colori_casa` nella relazione `studente`. La terza forma normale le vieta e toglie l'anomalia di Corvonero.
 - Il rimedio è lo stesso per le due forme: decomporre, cioè portare il determinante e le colonne che determina in una relazione nuova, dove il determinante è la chiave, e lasciarlo nella relazione di partenza come chiave esterna.
-- Una relazione che ha come unica chiave una colonna sola è in seconda forma normale, ma non per questo in terza.
+- Una relazione in prima forma normale che ha come unica chiave una colonna sola è in seconda forma normale, ma non per questo in terza.
 
 :::
 
 <QuizDeck>
+
+<Quiz>
+  <QuizQuestion>
+    Immaginiamo la relazione studente(<u>nome</u>, casa, club), in cui la cella `club` di alcuni studenti contiene più club, come `Scacchi, Gobbiglie`. Come si porta la relazione in prima forma normale?
+  </QuizQuestion>
+
+  <QuizOption>
+    Dando alla relazione una chiave primaria.
+    <QuizFeedback>
+      La relazione ha già la chiave `nome`. La prima forma normale riguarda le celle: la cella `club` contiene più valori.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    Con una riga per ogni studente e club, e la chiave formata da `nome` e `club`.
+    <QuizFeedback>
+      Esatto. Ogni cella contiene un club solo. Come nella pagella, la chiave diventa di due colonne: la casa ora dipende dal solo `nome`, quindi va controllata la seconda forma normale.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Non serve: `Scacchi, Gobbiglie` è un testo solo, e il DBMS lo accetta.
+    <QuizFeedback>
+      Il DBMS lo accetta proprio perché è un testo solo: la domanda su chi è iscritto agli Scacchi non trova nessuno, come Pozioni nella pagella con una riga per studente.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Con una riga per ogni club, e la chiave `club`.
+    <QuizFeedback>
+      Con una riga per club, gli iscritti di un club finirebbero di nuovo in una cella sola. Ogni riga deve contenere un solo studente e un solo club.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
 
 <Quiz>
   <QuizQuestion>
@@ -251,7 +328,75 @@ Nella lezione "[Entità e attributi](./entita-e-attributi.mdx)" la casa era dive
   <QuizOption>
     Nessuna: la relazione ha una chiave primaria e un valore per cella.
     <QuizFeedback>
-      Una chiave e un valore per cella bastano per la prima forma normale. Per la seconda nessuna colonna fuori dalla chiave deve dipendere da una sua parte, ma l'aula dipende dal club.
+      Un valore atomico per cella basta per la prima forma normale. Per la seconda nessuna colonna fuori dalla chiave deve dipendere da una sua parte, ma l'aula dipende dal club.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    La relazione iscrizione_club(<u>studente</u>, <u>club</u>, aula) del quiz precedente si decompone sulla dipendenza `club → aula`. Quali relazioni risultano?
+  </QuizQuestion>
+
+  <QuizOption>
+    `club(nome, aula)`, con chiave `nome`, e `iscrizione(studente)`.
+    <QuizFeedback>
+      Nella relazione di partenza il determinante resta: senza la colonna `club`, un'iscrizione non direbbe più a quale club è iscritto lo studente.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    `aula(nome, club)`, con chiave `nome`, e `iscrizione(studente, club)`.
+    <QuizFeedback>
+      Nella relazione nuova la chiave è il determinante, cioè il club, non la colonna che il club determina.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    `club(nome, aula)`, con chiave `nome`, e `iscrizione(studente, club)`, con chiave `(studente, club)` e `club` chiave esterna verso `club.nome`.
+    <QuizFeedback>
+      Esatto. L'aula va con il suo determinante in una relazione che ha il club per chiave, come il professore nella relazione `materia`; nell'iscrizione il club resta come chiave esterna.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    `iscrizione_club(studente, club)`: l'aula si toglie.
+    <QuizFeedback>
+      L'aula di un club è un dato del dominio: la decomposizione lo sposta in un'altra relazione, non lo cancella.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    Immaginiamo la relazione esame(<u>studente</u>, <u>materia</u>, voto, professore, ufficio), in cui `ufficio` è l'ufficio del professore. Valgono `(studente, materia) → voto`, `materia → professore` e `professore → ufficio`. Da dove parte ognuna delle tre dipendenze?
+  </QuizQuestion>
+
+  <QuizOption>
+    Tutte e tre dalla chiave, perché tutte le colonne sono nella stessa relazione della chiave.
+    <QuizFeedback>
+      Conta il determinante, la colonna a sinistra della freccia: `materia` è una parte della chiave, `professore` è fuori dalla chiave.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    Il voto da tutta la chiave, il professore da una parte della chiave, l'ufficio da una colonna fuori dalla chiave.
+    <QuizFeedback>
+      Esatto. La relazione non è in seconda forma normale per `materia → professore` e non sarebbe in terza per `professore → ufficio`.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Il voto da tutta la chiave, il professore e l'ufficio da una parte della chiave.
+    <QuizFeedback>
+      Il determinante di `professore → ufficio` è `professore`, che non fa parte della chiave: la dipendenza parte da fuori, come `casa → colori_casa` nella relazione `studente`.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Il voto e il professore da tutta la chiave, l'ufficio da una colonna fuori dalla chiave.
+    <QuizFeedback>
+      Il professore dipende dalla sola materia: due righe con la stessa materia hanno lo stesso professore, qualunque sia lo studente.
     </QuizFeedback>
   </QuizOption>
 </Quiz>
@@ -328,6 +473,6 @@ Nella lezione "[Entità e attributi](./entita-e-attributi.mdx)" la casa era dive
 
 :::tip[La prossima lezione]
 
-In questa lezione partivamo da una pagella già in prima forma normale, con le dipendenze già scritte. La prossima lezione, "Normalizzare uno schema esistente", parte da uno schema nuovo, il ricettario della classe di Pozioni, che non rispetta nessuna delle tre forme normali, e lo porta in terza forma normale un passo alla volta.
+In questa lezione la pagella aveva un solo problema per forma normale, e le dipendenze erano già scritte. La prossima lezione, "Normalizzare uno schema esistente", parte da uno schema nuovo, il ricettario della classe di Pozioni, che non rispetta nessuna delle tre forme normali, e lo porta in terza forma normale un passo alla volta.
 
 :::
