@@ -15,7 +15,7 @@ A non-key field must provide a fact about the key, the whole key, and nothing bu
 
 </Epigraph>
 
-Alla fine della lezione precedente abbiamo scritto con la freccia le dipendenze della pagella, da `(studente, materia) → voto` a `casa → animale_casa`. Nelle anomalie della pagella erano coinvolte la casa di Neville, il professore di Difesa contro le Arti Oscure e i colori di Corvonero; il voto non lo era mai. In questa lezione cerchiamo che cosa distingue la dipendenza del voto dalle altre e come si cambia lo schema perché le altre colonne smettano di causare anomalie. Prima, però, vediamo perché la pagella ha una riga per ogni studente e ogni materia.
+Su una pagella di carta di Hogwarts la casa di Neville è scritta una volta, in cima al foglio. Sotto ci sono le materie con i voti. La pagella delle lezioni precedenti ha invece una riga per ogni studente e ogni materia: scrive la casa di Neville quattro volte e ha tre anomalie, la casa corretta a metà, Difesa contro le Arti Oscure senza posto, Padma cancellata con i suoi voti. In questa lezione vediamo che cosa succede se il database copia il foglio così com'è. Poi costruiamo uno schema che scrive ogni fatto una volta sola.
 
 :::prereq
 
@@ -38,7 +38,7 @@ Alla fine della lezione precedente abbiamo scritto con la freccia le dipendenze 
 
 ## Una riga per studente
 
-La pagella delle lezioni precedenti ha una riga per ogni studente e ogni materia: 36 righe per nove studenti. Immaginiamo che la segreteria l'avesse copiata dalle pagelle di carta, una riga per studente, con le materie, i professori e i voti di ogni studente scritti in tre celle, nello stesso ordine. Il blocco qui sotto mostra questa versione della pagella.
+Proviamo a copiare le pagelle di carta così come sono, una riga per studente: la casa scritta una volta, le materie, i professori e i voti di ogni studente in tre celle, nello stesso ordine. Il blocco qui sotto mostra questa versione della pagella.
 
 ```sql live dataset=archivista/pagella-per-studente hideQuery
 SELECT studente, materie, professori, voti FROM pagella;
@@ -72,13 +72,15 @@ WHERE studente = 'Harry Potter';
 
 <Spoiler block>
 
-Quattro righe, una per materia. Il nome dello studente non basta più a distinguere una riga dall'altra: la chiave della pagella diventa la coppia di `studente` e `materia`. La chiave di due colonne nasce dalla prima forma normale; da quella chiave partono le dipendenze della prossima sezione.
+Quattro righe, una per materia. Il nome dello studente non basta più a distinguere una riga dall'altra: la chiave della pagella diventa la coppia di `studente` e `materia`.
 
 </Spoiler>
 
+La prima forma normale ha un prezzo. Nella riga per studente la casa di Neville era scritta una volta; nella pagella è scritta in quattro righe, una per materia. Lo stesso vale per l'anno, i colori e l'animale della casa e per il professore di ogni materia, che si ripete in nove righe. Il voto di Harry in Pozioni, invece, anche nella pagella è scritto una volta sola.
+
 ## Le frecce della pagella
 
-Per capire che cosa distingue il voto dalle altre colonne, mettiamo le dipendenze sullo schema della pagella. Ecco lo schema: la chiave, formata da `studente` e `materia`, è sottolineata.
+Le anomalie della pagella coinvolgevano la casa di Neville, il professore di Difesa contro le Arti Oscure e i colori di Corvonero, tutte colonne che si ripetono; il voto non lo era mai. Per capire che cosa distingue il voto dalle altre colonne, mettiamo sullo schema della pagella le dipendenze scritte con la freccia nella [lezione precedente](./le-dipendenze-funzionali.mdx). Ecco lo schema: la chiave, formata da `studente` e `materia`, è sottolineata.
 
 <Schema def="pagella([studente], anno, casa, colori_casa, animale_casa, [materia], professore, voto)" />
 
@@ -114,7 +116,7 @@ Per portare la pagella in seconda forma normale, le colonne determinate da ogni 
 
 - `voto.studente` si riferisce a `studente.nome`, e `voto.materia` a `materia.nome`.
 
-Nella relazione `studente` ogni riga è uno studente. La colonna che nella pagella era `studente` qui si chiama `nome`; lo stesso vale per la materia. La decomposizione sullo studente ha portato nella relazione `studente` anche i colori e l'animale della casa: dipendono dalla casa, e la casa dallo studente, quindi anche `studente → colori_casa` e `studente → animale_casa` sono dipendenze parziali della pagella.
+Nella relazione `studente` ogni riga è uno studente, come nella pagella per studente da cui eravamo partiti, ma senza le materie, i professori e i voti: quelli sono nelle relazioni `materia` e `voto`, una riga per valore. La casa di Neville torna a essere scritta una volta, come sul foglio di carta, e ogni cella contiene ancora un valore solo. La colonna che nella pagella era `studente` qui si chiama `nome`; lo stesso vale per la materia. La decomposizione sullo studente ha portato nella relazione `studente` anche i colori e l'animale della casa: dipendono dalla casa, e la casa dallo studente, quindi anche `studente → colori_casa` e `studente → animale_casa` sono dipendenze parziali della pagella.
 
 La relazione `voto` ha la chiave della pagella e il voto, l'unica colonna che dipendeva da tutta la chiave. Il blocco qui sotto mostra le relazioni `studente` e `materia`; la relazione `voto` ha 36 righe, una per voto, come la pagella.
 
@@ -255,7 +257,7 @@ Nella lezione "[Entità e attributi](./entita-e-attributi.mdx)" la casa era dive
 
 :::nutshell
 
-- La prima forma normale chiede un valore atomico in ogni cella. La pagella con materie e voti in una cella sola non la rispettava: una riga per ogni studente e materia la porta in prima forma normale e le dà la chiave di due colonne.
+- La prima forma normale chiede un valore atomico in ogni cella. La pagella con materie e voti in una cella sola non la rispettava: una riga per ogni studente e materia la porta in prima forma normale, le dà la chiave di due colonne e ripete la casa in ogni riga dello studente.
 - Una dipendenza parziale parte da una parte della chiave, come `studente → casa` nella pagella. La seconda forma normale le vieta e toglie le anomalie della casa di Neville, di Difesa e dei voti di Padma.
 - Una dipendenza transitiva parte da una colonna fuori dalla chiave, come `casa → colori_casa` nella relazione `studente`. La terza forma normale le vieta e toglie l'anomalia di Corvonero.
 - Il rimedio è lo stesso per le due forme: decomporre, cioè portare il determinante e le colonne che determina in una relazione nuova, dove il determinante è la chiave, e lasciarlo nella relazione di partenza come chiave esterna.
