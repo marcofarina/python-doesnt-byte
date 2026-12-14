@@ -26,7 +26,8 @@ Alla fine della lezione precedente ci siamo chiesti, per ogni colonna della page
 :::learn
 
 - Scrivere una dipendenza funzionale con la notazione `A → B` e riconoscerne il determinante
-- Controllare con `SELECT DISTINCT` se i dati di una relazione smentiscono una dipendenza
+- Riconoscere un controesempio: due righe con lo stesso determinante e valori diversi della colonna che ne dipende
+- Leggere il risultato di una query `SELECT DISTINCT` e dire se contiene un controesempio
 - Spiegare perché le righe che rispettano una dipendenza non bastano a dimostrarla
 - Dire quale dipendenza della pagella il DBMS fa rispettare, e quali lascia a chi scrive i dati
 
@@ -302,6 +303,74 @@ Anche qui la conferma viene dal dominio: ogni casa di Hogwarts ha un solo animal
     Non si può dire senza eseguire una query.
     <QuizFeedback>
       Il controesempio è già nei dati di questa lezione: Harry e Draco sono tutti e due al primo anno.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    Nella dipendenza `(studente, materia) → voto`, qual è il determinante?
+  </QuizQuestion>
+
+  <QuizOption correct>
+    La coppia di colonne studente e materia.
+    <QuizFeedback>
+      Esatto. Il determinante è ciò che sta a sinistra della freccia, e qui è un gruppo di due colonne: servono tutte e due per sapere il voto.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    La colonna `voto`.
+    <QuizFeedback>
+      Il voto sta a destra della freccia: è la colonna determinata, non quella che determina.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    La colonna `studente`.
+    <QuizFeedback>
+      Lo studente da solo non determina il voto: Neville compare con tre voti diversi. Il determinante è tutto ciò che sta a sinistra della freccia.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    La colonna `materia`.
+    <QuizFeedback>
+      La materia da sola non determina il voto: in Erbologia Neville ha 10 e Harry 6. Il determinante è tutto ciò che sta a sinistra della freccia.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    Dopo una modifica alla pagella, la query `SELECT DISTINCT studente, casa FROM pagella` dà dieci righe invece di nove: Neville compare due volte, con Grifondoro e con Tassofrasso. Che cosa mostra il risultato?
+  </QuizQuestion>
+
+  <QuizOption>
+    Che la dipendenza `studente → casa` è falsa.
+    <QuizFeedback>
+      Un controesempio dice che la dipendenza o i dati sono sbagliati, non quale dei due. Qui decide il dominio: a Hogwarts ogni studente resta nella casa in cui l'ha smistato il Cappello Parlante.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    Un controesempio per `studente → casa`: per le regole di Hogwarts a sbagliare sono i dati.
+    <QuizFeedback>
+      Esatto. Le due righe di Neville hanno lo stesso determinante e case diverse. Neville è di Grifondoro, quindi l'errore è nella riga con Tassofrasso.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Che la query è sbagliata, perché gli studenti sono nove.
+    <QuizFeedback>
+      La query elenca ogni coppia di studente e casa una volta sola. Le coppie sono dieci perché Neville compare con due case: il risultato è giusto, sono i dati a essere cambiati.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Niente di strano: Neville ha quattro righe nella pagella, una per materia.
+    <QuizFeedback>
+      Anche gli altri studenti hanno quattro righe, ma compaiono una volta sola, perché le loro righe riportano sempre la stessa casa. Neville compare due volte perché due delle sue righe hanno case diverse.
     </QuizFeedback>
   </QuizOption>
 </Quiz>
