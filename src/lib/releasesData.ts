@@ -64,9 +64,18 @@ export const CATEGORY_META: Record<
 
 export const RELEASES: Release[] = [
   {
-    v: '0.27.0',
+    v: '0.27.1',
     date: '15 dicembre 2026',
     latest: true,
+    notes: {
+      improved: [
+        'Biblioteca dell’Apprendista, «Il registro dei ninja della Foglia»: l’esercizio si apre con una sezione che spiega il mondo di Naruto a chi non lo conosce. Villaggi e kage, ranghi dei ninja, missioni e i tre tipi di jutsu.',
+      ],
+    },
+  },
+  {
+    v: '0.27.0',
+    date: '15 dicembre 2026',
     notes: {
       content: [
         'Manuale dell’Archivista, capitolo 4 «Normalizzare»: le lezioni «Le anomalie», «Le dipendenze funzionali», «Prima, seconda e terza forma normale» e «Normalizzare uno schema esistente». Si parte dalla pagella di fine anno e dal ricettario di Piton e si arriva a uno schema in terza forma normale, verificando ogni decomposizione con le query.',
