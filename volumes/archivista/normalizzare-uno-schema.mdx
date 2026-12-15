@@ -1,0 +1,365 @@
+---
+title: Normalizzare uno schema esistente
+sidebar_position: 20
+description: Uno schema sbagliato si porta in terza forma normale con un procedimento, un passo alla volta. Ogni decomposizione si verifica ricomponendo le relazioni, che devono ridare tutte le righe di partenza e nessuna in più. Lo vediamo sul ricettario della classe di Pozioni.
+database: archivista/ricettario
+---
+
+import righeInventate from '@site/src/figure/righe-inventate';
+
+# Normalizzare uno schema esistente
+
+<Epigraph author="René Descartes, Discours de la méthode (1637)">
+
+…de diviser chacune des difficultés que j'examinerais, en autant de parcelles qu'il se pourrait, et qu'il serait requis pour les mieux résoudre.
+
+</Epigraph>
+
+Immaginiamo che Piton tenga il ricettario della classe di Pozioni in una relazione sola: una riga per pozione, con tutti gli ingredienti in una cella. Sulla pagella della [lezione precedente](./le-forme-normali.mdx) le dipendenze erano già scritte, con le frecce come `studente → casa`. Sul ricettario nessuno le ha scritte, e la relazione non rispetta nessuna delle tre forme normali. In questa lezione la normalizziamo con un procedimento in quattro passi e, a ogni passo, controlliamo che nessuna riga vada persa.
+
+:::prereq
+
+- La dipendenza funzionale: `studente → casa` vuol dire che due righe con lo stesso studente hanno sempre la stessa casa (lezione "[Le dipendenze funzionali](./le-dipendenze-funzionali.mdx)")
+- Le tre forme normali: un valore atomico in ogni cella, cioè un valore solo, che il database non deve scomporre; nessuna colonna fuori dalla chiave che dipende da una parte della chiave; nessuna che dipende da un'altra colonna fuori dalla chiave ([lezione precedente](./le-forme-normali.mdx))
+- La decomposizione: il determinante e le colonne che determina vanno in una relazione nuova, dove il determinante è la chiave; il determinante resta nella relazione di partenza come chiave esterna ([lezione precedente](./le-forme-normali.mdx))
+- L'associazione molti a molti tradotta in una relazione che ha per chiave la coppia, come `iscrizione`, con chiave lo studente e il corso (lezione "[Tradurre entità e associazioni in tabelle](./tradurre-in-tabelle.mdx)")
+
+:::
+
+:::learn
+
+- Normalizzare uno schema seguendo i passi in ordine: le dipendenze, poi la prima, la seconda e la terza forma normale
+- Trasformare una cella con più valori in una riga per valore, con una chiave di due colonne
+- Verificare una decomposizione ricomponendo le relazioni e confrontando le righe con quelle della relazione di partenza
+- Riconoscere una decomposizione che inventa righe, perché la colonna in comune non determina le altre colonne di nessuna delle due parti
+
+:::
+
+## Il ricettario di Piton
+
+Il blocco qui sotto mostra il ricettario. Ogni ingrediente della cella `ingredienti` è scritto con tre informazioni fra parentesi: quante dosi ne servono, in quale armadio della classe si trova e chi custodisce quell'armadio.
+
+```sql live dataset=archivista/ricettario hideQuery
+SELECT * FROM ricettario;
+```
+
+:::note[Un ricettario di comodo]
+
+Le ricette di questa pagina sono abbreviate e semplificate per l'esempio: non provare a prepararle. Le quantità, gli armadi e i custodi sono inventati.
+
+:::
+
+Le sanguisughe compaiono in tutte e due le pozioni del ricettario, la Polisucco e la Restringente. Il prossimo blocco si legge: le pozioni del ricettario per cui la cella `ingredienti` è uguale al testo `sanguisughe`. Prima di eseguire il blocco, prova a prevedere quante righe dà.
+
+```sql live dataset=archivista/ricettario title="Dove servono le sanguisughe"
+SELECT pozione FROM ricettario
+WHERE ingredienti = 'sanguisughe';
+```
+
+<Spoiler block>
+
+Il blocco non dà righe. Ogni cella `ingredienti` contiene i cinque ingredienti di una pozione in un testo solo, e nessuna delle due celle è uguale a `sanguisughe`. Succedeva lo stesso con la cella `materie` della pagella con una riga per studente.
+
+</Spoiler>
+
+Il procedimento ha quattro passi: scrivere le dipendenze, poi portare la relazione in prima, in seconda e in terza forma normale. Il primo passo non tocca ancora le righe. Le dipendenze sono le regole di chi usa il ricettario, che qui scriviamo come ipotesi. Immaginiamo che a Hogwarts valgano queste:
+
+- ogni pozione ha un effetto solo: `pozione → effetto`;
+- ogni ingrediente sta in un armadio solo: `ingrediente → armadio`;
+- ogni armadio ha un custode solo: `armadio → custode`;
+- la quantità dipende dalla pozione e dall'ingrediente insieme: `(pozione, ingrediente) → quantita`. Nella Polisucco servono due dosi di sanguisughe, nella Restringente tre: l'ingrediente da solo non basta.
+
+## Passo 2: un valore per cella
+
+Per la prima forma normale serve una riga per ogni ingrediente di ogni pozione, con la quantità, l'armadio e il custode ognuno in una cella propria. È la relazione `ricettario_1nf`:
+
+<Schema def="ricettario_1nf([pozione], effetto, [ingrediente], quantita, armadio, custode)" />
+
+```sql live dataset=archivista/ricettario hideQuery
+SELECT * FROM ricettario_1nf;
+```
+
+Le due righe del ricettario diventano dieci, una per ingrediente. La pozione da sola non basta più come chiave: lo stesso valore, la Polisucco, compare in cinque righe. Nemmeno l'ingrediente basta, perché le sanguisughe compaiono in due righe. La chiave è la coppia di `pozione` e `ingrediente`, la stessa coppia da cui dipende la quantità.
+
+La chiave ha due colonne perché fra pozioni e ingredienti c'è un'associazione molti a molti, come fra studenti e corsi: una pozione ha più ingredienti e le sanguisughe servono a più pozioni. La cella con più valori nascondeva l'associazione in un testo. Adesso ogni coppia ha una riga sua, come in `iscrizione`.
+
+Il blocco qui sotto si legge: la pozione e la quantità delle righe di `ricettario_1nf` in cui l'ingrediente è `sanguisughe`. Prima di eseguire il blocco, prova a prevedere quante righe dà adesso.
+
+```sql live dataset=archivista/ricettario title="Le sanguisughe, una riga per valore"
+SELECT pozione, quantita FROM ricettario_1nf
+WHERE ingrediente = 'sanguisughe';
+```
+
+Su `ricettario_1nf` la domanda sulle sanguisughe dà <Spoiler>due righe: due dosi nella Polisucco, tre nella Restringente</Spoiler>.
+
+## Passo 3 e passo 4
+
+La relazione `ricettario_1nf` è in prima forma normale, ma ripete dei fatti. Il prossimo blocco conta due cose: le righe in cui il custode è `Hagrid` e le righe della Polisucco, ognuna delle quali ripete l'effetto della Polisucco. Prima di eseguire il blocco, prova a prevedere in quante righe la relazione scrive che Hagrid custodisce un armadio. E in quante scrive l'effetto della Polisucco?
+
+```sql live dataset=archivista/ricettario title="Quante volte lo stesso fatto"
+SELECT count(*) FROM ricettario_1nf WHERE custode = 'Hagrid';
+SELECT count(*) FROM ricettario_1nf WHERE pozione = 'Pozione Polisucco';
+```
+
+<Spoiler block>
+
+Il custode Hagrid è scritto in quattro righe, quelle degli ingredienti dell'armadio 3; l'effetto della Polisucco in cinque righe, una per ingrediente.
+
+</Spoiler>
+
+Le ripetizioni vengono dalle quattro dipendenze scritte nel primo passo. Rispetto alla chiave `(pozione, ingrediente)` le dipendenze partono da tre punti diversi:
+
+- `(pozione, ingrediente) → quantita` parte da tutta la chiave;
+- `pozione → effetto` e `ingrediente → armadio` partono da una parte della chiave: sono parziali;
+- `armadio → custode` parte da una colonna fuori dalla chiave: è transitiva.
+
+C'è anche una quinta dipendenza, che non avevamo scritto. Dall'ingrediente si ricava l'armadio, dall'armadio il custode: quindi vale anche `ingrediente → custode`, che parte da una parte della chiave ed è parziale.
+
+Il passo 3 toglie le dipendenze parziali con due decomposizioni. Per `pozione → effetto` l'effetto va con la pozione in una relazione `pozione`. Per `ingrediente → armadio` e `ingrediente → custode` l'armadio e il custode vanno con l'ingrediente in una relazione `ingrediente`. Ciò che resta di `ricettario_1nf`, la chiave e la quantità, è la relazione `dose`. Le tre relazioni sono queste:
+
+<Schema def="pozione([nome], effetto)" />
+
+<Schema def="ingrediente([nome], armadio, custode)" />
+
+<Schema def="dose([{pozione}], [{ingrediente}], quantita)" />
+
+- `dose.pozione` si riferisce a `pozione.nome`, `dose.ingrediente` a `ingrediente.nome`.
+
+Il passo 4 cerca le dipendenze transitive nelle tre relazioni. La relazione `ingrediente` ne ha una: il custode dipende dall'armadio, che in `ingrediente` è fuori dalla chiave `nome`. Il custode va in una relazione `armadio`, con l'armadio come chiave. Nella relazione `ingrediente` l'armadio resta come chiave esterna. Lo schema finale ha quattro relazioni:
+
+<Schema def="pozione([nome], effetto)" />
+
+<Schema def="armadio([nome], custode)" />
+
+<Schema def="ingrediente([nome], {armadio})" />
+
+<Schema def="dose([{pozione}], [{ingrediente}], quantita)" />
+
+- `ingrediente.armadio` si riferisce a `armadio.nome`; `dose.pozione` e `dose.ingrediente` come prima.
+
+Il prossimo blocco mostra le relazioni `pozione`, `armadio` e `ingrediente` e conta le righe di `dose`, da confrontare con le dieci di `ricettario_1nf`.
+
+```sql live dataset=archivista/ricettario hideQuery
+SELECT * FROM pozione;
+SELECT * FROM armadio;
+SELECT * FROM ingrediente;
+SELECT count(*) FROM dose;
+```
+
+Adesso Hagrid è scritto una volta sola, nella riga dell'armadio 3; anche l'effetto della Polisucco è scritto una volta, nella relazione `pozione`. La relazione `dose` ha dieci righe, una per ogni riga di `ricettario_1nf`.
+
+## Rimettere insieme
+
+Le decomposizioni hanno spostato colonne da una relazione all'altra. Per sapere se le quattro relazioni contengono ancora tutto ciò che diceva `ricettario_1nf` bisogna **ricomporle**: rimettere insieme le relazioni agganciando le righe che hanno lo stesso valore nelle colonne in comune, come `dose.pozione` e `pozione.nome`. A ogni riga di `dose` si aggiunge l'effetto della sua pozione, preso dalla riga di `pozione` con lo stesso nome. Allo stesso modo si aggiungono l'armadio del suo ingrediente, preso dalla relazione `ingrediente`, e il custode di quell'armadio, preso dalla relazione `armadio`.
+
+Il blocco qui sotto fa questa ricomposizione e la confronta con `ricettario_1nf`. Il primo risultato sono le righe ricomposte. Il secondo elenca le righe ricomposte che in `ricettario_1nf` non ci sono, il terzo le righe di `ricettario_1nf` che nella ricomposizione mancano. La query che ricompone si scrive con un'istruzione che leggeremo nel capitolo 7: qui resta nascosta.
+
+```sql live dataset=archivista/ricettario hideQuery
+SELECT dose.pozione, pozione.effetto, dose.ingrediente, dose.quantita,
+       ingrediente.armadio, armadio.custode
+FROM dose
+JOIN pozione ON pozione.nome = dose.pozione
+JOIN ingrediente ON ingrediente.nome = dose.ingrediente
+JOIN armadio ON armadio.nome = ingrediente.armadio
+ORDER BY dose.pozione, dose.ingrediente;
+
+SELECT dose.pozione, pozione.effetto, dose.ingrediente, dose.quantita,
+       ingrediente.armadio, armadio.custode
+FROM dose
+JOIN pozione ON pozione.nome = dose.pozione
+JOIN ingrediente ON ingrediente.nome = dose.ingrediente
+JOIN armadio ON armadio.nome = ingrediente.armadio
+EXCEPT
+SELECT pozione, effetto, ingrediente, quantita, armadio, custode
+FROM ricettario_1nf;
+
+SELECT pozione, effetto, ingrediente, quantita, armadio, custode
+FROM ricettario_1nf
+EXCEPT
+SELECT dose.pozione, pozione.effetto, dose.ingrediente, dose.quantita,
+       ingrediente.armadio, armadio.custode
+FROM dose
+JOIN pozione ON pozione.nome = dose.pozione
+JOIN ingrediente ON ingrediente.nome = dose.ingrediente
+JOIN armadio ON armadio.nome = ingrediente.armadio;
+```
+
+Le righe ricomposte sono dieci. Il secondo e il terzo risultato hanno zero righe: nessuna riga in più, nessuna mancante. Ogni riga di `dose` ha trovato una riga sola in `pozione`, perché il nome è la chiave di `pozione`. Allo stesso modo ha trovato una riga sola in `ingrediente`, e ogni ingrediente una riga sola in `armadio`.
+
+:::definition[Decomposizione senza perdita]
+
+Una decomposizione è **senza perdita** se, ricomponendo le relazioni attraverso le colonne in comune, si ottengono esattamente le righe della relazione di partenza: nessuna manca e nessuna è in più.
+
+:::
+
+## Righe inventate
+
+Le decomposizioni del ricettario sono senza perdita, ma ricomporre non ridà sempre le righe di partenza. Per vederlo, proviamo una decomposizione sbagliata: dividiamo la relazione `dose` sulla quantità. Da una parte va ogni pozione con le quantità che usa, dall'altra ogni ingrediente con le quantità in cui compare. Le due relazioni hanno in comune la colonna `quantita`, e le loro righe sono nel pannello "Database", nella colonna di destra:
+
+<Schema def="quantita_per_pozione([pozione], [quantita])" />
+
+<Schema def="quantita_per_ingrediente([ingrediente], [quantita])" />
+
+Ogni quantità di `dose` resta scritta in tutte e due le relazioni, accanto alla sua pozione e al suo ingrediente. La relazione `dose` ha dieci righe. Il blocco nello spoiler qui sotto ricompone le due relazioni sulla quantità, come prima sui nomi, e mostra di ogni riga ricomposta la pozione, l'ingrediente e la quantità. Prima di aprire lo spoiler, prova a prevedere quante righe dà.
+
+<Spoiler block>
+
+```sql live dataset=archivista/ricettario hideQuery
+SELECT qp.pozione, qi.ingrediente, qp.quantita
+FROM quantita_per_pozione AS qp
+JOIN quantita_per_ingrediente AS qi ON qi.quantita = qp.quantita
+ORDER BY qp.pozione, qp.quantita;
+```
+
+La ricomposizione dà 16 righe, sei in più di `dose`. Fra le righe in più c'è la Polisucco con una dose di fico avvizzito, un ingrediente che nel ricettario serve solo alla Restringente.
+
+</Spoiler>
+
+La figura qui sotto mostra da dove vengono le sei righe in più.
+
+<Figura figura={righeInventate} />
+
+Nella figura la quantità 1 è di due pozioni e di due ingredienti: la ricomposizione forma tutte le quattro coppie possibili, ma nel ricettario ce n'erano due. Lo stesso succede con le quantità 2 e 3. Le quantità 4, 5, 6 e 7 compaiono una volta per parte e danno solo la coppia giusta.
+
+Nelle decomposizioni del passo 3 e del passo 4 la colonna in comune era il determinante di una dipendenza: nella decomposizione sulla pozione, `pozione → effetto`, la pozione è la chiave della relazione `pozione`. Per questo ogni riga di `dose` trovava una riga sola. La quantità non determina niente: due righe con la stessa quantità possono avere pozioni diverse e ingredienti diversi. Una decomposizione in due relazioni è senza perdita quando, per le regole del dominio, la colonna in comune determina le altre colonne di almeno una delle due parti. Così ogni riga dell'altra parte trova una riga sola a cui agganciarsi.
+
+:::warning[Righe in più non sono dati in più]
+
+- <Esito ok={false} /> leggere le 16 righe come un ricettario più ricco: la Polisucco non contiene fico avvizzito, nessuno l'ha scritto.
+- <Esito /> contare le righe della ricomposizione e confrontarle con quelle di partenza: 16 righe invece di dieci vogliono dire che la decomposizione ha perso l'informazione su quale ingrediente va in quale pozione. Le dieci righe vere ci sono ancora, ma non si distinguono più dalle sei inventate.
+
+:::
+
+Una decomposizione come quella sulla quantità si chiama **con perdita**, anche se dà più righe: non si perdono righe, si perde l'informazione su quali righe sono vere.
+
+## Prova tu
+
+Immaginiamo che la segreteria di Hogwarts registri le iscrizioni ai club nella relazione qui sotto, con la chiave formata da `studente` e `club`:
+
+<Schema def="iscrizione_club([studente], [club], aula, piano_aula, casa_studente)" />
+
+| studente | club | aula | piano_aula | casa_studente |
+| --- | --- | --- | --- | --- |
+| Ron Weasley | Scacchi | aula 4 | primo | Grifondoro |
+| Ron Weasley | Gobbiglie | aula 7 | terzo | Grifondoro |
+| Hermione Granger | Scacchi | aula 4 | primo | Grifondoro |
+| Luna Lovegood | Gobbiglie | aula 7 | terzo | Corvonero |
+
+Ogni club si riunisce sempre nella stessa aula, ogni aula sta a un piano solo e ogni studente ha una casa sola. Segui i quattro passi della lezione fino allo schema finale. Poi controlla che la ricomposizione ridia le quattro righe.
+
+<Spoiler block>
+
+Le dipendenze sono `club → aula`, `aula → piano_aula` e `studente → casa_studente`. Da `club → aula` e `aula → piano_aula` segue anche `club → piano_aula`. La casa non determina niente: Grifondoro ha più studenti e più club.
+
+Ogni cella contiene un valore solo, quindi la relazione è in prima forma normale. Non è in seconda: `club → aula`, `club → piano_aula` e `studente → casa_studente` sono parziali. Le due decomposizioni danno tre relazioni; nella relazione `studente` la colonna `casa_studente` diventa `casa`, e in `club` la colonna `piano_aula` diventa `piano`:
+
+<Schema def="studente([nome], casa)" />
+
+<Schema def="club([nome], aula, piano)" />
+
+<Schema def="iscrizione_club([{studente}], [{club}])" />
+
+La relazione `club` non è in terza forma normale: il piano dipende dall'aula, che è fuori dalla chiave. La decomposizione sull'aula dà lo schema finale:
+
+<Schema def="studente([nome], casa)" />
+
+<Schema def="aula([nome], piano)" />
+
+<Schema def="club([nome], {aula})" />
+
+<Schema def="iscrizione_club([{studente}], [{club}])" />
+
+- `club.aula` si riferisce a `aula.nome`, `iscrizione_club.studente` a `studente.nome`, `iscrizione_club.club` a `club.nome`.
+
+Ricomposte, le quattro relazioni danno quattro righe: ogni riga di `iscrizione_club` trova una riga sola in `studente` e una sola in `club`, e ogni club una riga sola in `aula`, perché le colonne in comune sono le loro chiavi.
+
+</Spoiler>
+
+:::nutshell
+
+1. Si scrivono le dipendenze del dominio, colonna per colonna, come ipotesi su come funziona.
+2. Prima forma normale: una riga per ogni valore di una cella con più valori. La chiave diventa spesso una coppia, come `(pozione, ingrediente)`.
+3. Seconda forma normale: si decompone su ogni dipendenza parziale, come `pozione → effetto`.
+4. Terza forma normale: si decompone su ogni dipendenza transitiva, come `armadio → custode`.
+
+Ogni decomposizione si verifica ricomponendo le relazioni sulle colonne in comune: devono tornare le righe di partenza, nessuna mancante e nessuna in più. Se la colonna in comune non determina le altre colonne di nessuna delle due parti, come la quantità, la ricomposizione può inventare righe.
+
+:::
+
+<QuizDeck>
+
+<Quiz>
+  <QuizQuestion>
+    Una relazione con 12 righe viene decomposta in due. Ricomponendole sulla colonna in comune si ottengono 15 righe. Che cosa vuol dire?
+  </QuizQuestion>
+
+  <QuizOption>
+    Che la decomposizione ha trovato tre fatti che la relazione di partenza non registrava.
+    <QuizFeedback>
+      Nessuno ha scritto quelle tre righe: sono coppie che la ricomposizione ha formato agganciando righe con lo stesso valore nella colonna in comune, come la Polisucco con il fico avvizzito.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    Che la decomposizione è con perdita: tre righe sono inventate, e dalle due relazioni non si capisce più quali.
+    <QuizFeedback>
+      Esatto. Le 12 righe vere ci sono ancora, ma non si distinguono dalle 3 inventate: la colonna in comune non determina le altre colonne di nessuna delle due parti.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Niente di grave, purché nessuna delle 12 righe di partenza manchi.
+    <QuizFeedback>
+      Una decomposizione è senza perdita se la ricomposizione dà esattamente le righe di partenza. Tre righe in più sono tre fatti falsi.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Che la ricomposizione ha sbagliato: le due relazioni sono comunque in terza forma normale.
+    <QuizFeedback>
+      La ricomposizione aggancia le righe con lo stesso valore nella colonna in comune e non sbaglia. Il problema è la decomposizione: ha tagliato su una colonna che non determina niente.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    Si vuole togliere l'effetto da `ricettario_1nf` con una decomposizione in due relazioni: una con l'effetto e una colonna in comune, l'altra con tutte le colonne tranne l'effetto. Quale colonna in comune dà una decomposizione senza perdita?
+  </QuizQuestion>
+
+  <QuizOption correct>
+    `pozione`: una relazione (pozione, effetto) e l'altra con pozione, ingrediente, quantità, armadio e custode.
+    <QuizFeedback>
+      Esatto. Vale `pozione → effetto`: ogni riga dell'altra relazione trova una riga sola con la sua pozione, ed è la decomposizione del passo 3.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    `ingrediente`: una relazione (ingrediente, effetto) e l'altra con tutte le colonne tranne l'effetto.
+    <QuizFeedback>
+      L'ingrediente non determina l'effetto: le sanguisughe stanno nella Polisucco e nella Restringente. Ricomponendo, ogni riga delle sanguisughe riceverebbe tutti e due gli effetti.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    `quantita`: una relazione (quantita, effetto) e l'altra con tutte le colonne tranne l'effetto.
+    <QuizFeedback>
+      La quantità non determina niente: la quantità 1 compare nella Polisucco e nella Restringente, che hanno effetti diversi. La ricomposizione inventerebbe righe.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Una qualsiasi: nessuna delle due relazioni perde valori.
+    <QuizFeedback>
+      Non perdere valori non basta: anche la decomposizione sulla quantità li teneva tutti, e ricomposta ha dato sei righe in più.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+</QuizDeck>
+
+:::tip[La prossima lezione]
+
+Lo schema finale del ricettario scrive ogni fatto una volta, ma per rivedere una ricetta intera bisogna ricomporre quattro relazioni. La prossima lezione, "Quando non normalizzare", parte dalle clessidre in cui Hogwarts tiene il totale dei punti di ogni casa e mostra quando conviene scrivere apposta un fatto due volte e quanto costa tenerlo giusto.
+
+:::

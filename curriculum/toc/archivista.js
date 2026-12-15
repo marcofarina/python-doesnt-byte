@@ -48,6 +48,11 @@ module.exports = [
     type: 'category',
     label: '4 · Normalizzare',
     customProps: { capitolo: 4 },
-    items: ['le-anomalie', 'le-dipendenze-funzionali', 'le-forme-normali'],
+    items: [
+      'le-anomalie',
+      'le-dipendenze-funzionali',
+      'le-forme-normali',
+      'normalizzare-uno-schema',
+    ],
   },
 ];
