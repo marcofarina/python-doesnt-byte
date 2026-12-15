@@ -36,7 +36,10 @@
       "archivista/le-anomalie",
       "archivista/colonne-che-ammettono-null",
       "archivista/le-dipendenze-funzionali",
-      "archivista/le-forme-normali"
+      "archivista/le-forme-normali",
+      "apprendista/archivista/normalizzare/le-forme-normali/esercizio-registro-ninja",
+      "apprendista/archivista/normalizzare/le-forme-normali/esercizio-torneo-mario-kart",
+      "apprendista/archivista/normalizzare/le-forme-normali/esercizio-fantacalcio"
     ]
   }
 }

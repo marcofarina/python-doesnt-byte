@@ -78,6 +78,23 @@ module.exports = [
           },
         ],
       },
+      {
+        type: 'category',
+        label: 'Normalizzare',
+        collapsed: true, // capitolo: chiuso
+        items: [
+          {
+            type: 'category',
+            label: 'Prima, seconda e terza forma normale',
+            collapsed: true, // lezione: chiusa
+            items: [
+              'archivista/normalizzare/le-forme-normali/esercizio-registro-ninja',
+              'archivista/normalizzare/le-forme-normali/esercizio-torneo-mario-kart',
+              'archivista/normalizzare/le-forme-normali/esercizio-fantacalcio',
+            ],
+          },
+        ],
+      },
     ],
   },
 ];

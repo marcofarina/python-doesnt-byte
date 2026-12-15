@@ -1,0 +1,125 @@
+---
+title: Il torneo di Mario Kart della scuola
+sidebar_label: Il torneo di Mario Kart
+sidebar_position: 2
+description: Un diagramma E/R con due entità e un’associazione, progettato in fretta per il torneo d’istituto. Si traduce, si cercano le dipendenze che non partono da tutta la chiave, si decide quali eventi del torneo causano un’anomalia e si arriva a uno schema in terza forma normale.
+exercise_kind: esercizio
+assigned_in: archivista/le-forme-normali
+theory:
+  [
+    archivista/tradurre-in-tabelle,
+    archivista/le-anomalie,
+    archivista/le-dipendenze-funzionali,
+    archivista/le-forme-normali,
+  ]
+difficulty: medio
+time: '75 min'
+hide_chapter_kicker: true
+---
+
+:::exercise
+
+- Trovare in un diagramma E/R gli attributi messi nell'entità o nell'associazione sbagliata, a partire dalle dipendenze che le regole del dominio stabiliscono
+- Distinguere gli eventi che causano un'anomalia da quelli che lo schema gestisce senza problemi
+- Correggere il diagramma e tradurlo in uno schema in terza forma normale
+
+:::
+
+Il comitato studentesco organizza un torneo di Mario Kart 8 Deluxe aperto a tutte le classi. Le regole del torneo sono queste:
+
+- ogni pilota si iscrive con un gamertag, che non cambia per tutto il torneo, e appartiene a una classe;
+- ogni classe ha un docente coordinatore, uno solo;
+- ogni pilota indica uno o più personaggi preferiti;
+- ogni circuito fa parte di un trofeo del gioco, come il Trofeo Rapa o il Trofeo Elica, e nel torneo si corre una volta sola, nel giorno fissato dal calendario;
+- a ogni gara corrono quattro piloti, e i punti seguono la tabella del gioco: 15 al primo, 12 al secondo, 10 al terzo, 9 al quarto.
+
+Uno studente del comitato ha progettato il database con questo diagramma:
+
+<DiagrammaER
+  titolo="Il diagramma del torneo di Mario Kart"
+  descrizione="L'entità pilota ha gli attributi gamertag, che è l'identificatore, classe, coordinatore e personaggi_preferiti. L'entità circuito ha l'attributo nome, che è l'identificatore. L'associazione corre collega pilota e circuito, con (0,N) accanto a pilota e (0,N) accanto a circuito, e ha gli attributi trofeo, data_gara, posizione e punti."
+  entita={[
+    {
+      id: 'pilota',
+      col: 0,
+      riga: 0,
+      attributi: [
+        { nome: 'gamertag', identificatore: true, lato: 'sopra' },
+        { nome: 'classe', lato: 'sopra' },
+        { nome: 'coordinatore', lato: 'sotto' },
+        { nome: 'personaggi_preferiti', lato: 'sotto' },
+      ],
+    },
+    {
+      id: 'circuito',
+      col: 2,
+      riga: 0,
+      attributi: [{ nome: 'nome', identificatore: true }],
+      latoAttributi: 'sopra',
+    },
+  ]}
+  associazioni={[
+    {
+      id: 'corre',
+      col: 1,
+      riga: 0,
+      tra: [
+        { entita: 'pilota', card: '(0,N)' },
+        { entita: 'circuito', card: '(0,N)' },
+      ],
+      attributi: ['trofeo', 'data_gara', 'posizione', 'punti'],
+      latoAttributi: 'sotto',
+    },
+  ]}
+  cella={[330, 220]}
+/>
+
+Dopo le prime tre gare il database contiene questi piloti:
+
+| gamertag   | classe | coordinatore | personaggi_preferiti |
+| ---------- | ------ | ------------ | -------------------- |
+| fulmine_08 | 3A     | Rinaldi      | Yoshi, Toad          |
+| zeta.kart  | 3A     | Rinaldi      | Bowser               |
+| la_peach   | 4B     | Conti        | Peach, Daisy, Yoshi  |
+| tubo_verde | 4B     | Conti        | Luigi                |
+| nonna_kart | 5C     | Greco        | Donkey Kong, Toad    |
+
+e questi risultati, uno per ogni pilota e ogni circuito corso:
+
+| pilota     | circuito           | trofeo | data_gara  | posizione | punti |
+| ---------- | ------------------ | ------ | ---------- | --------- | ----- |
+| fulmine_08 | Deserto Kalimari   | Rapa   | 2026-11-06 | 1         | 15    |
+| la_peach   | Deserto Kalimari   | Rapa   | 2026-11-06 | 2         | 12    |
+| zeta.kart  | Deserto Kalimari   | Rapa   | 2026-11-06 | 3         | 10    |
+| tubo_verde | Deserto Kalimari   | Rapa   | 2026-11-06 | 4         | 9     |
+| la_peach   | Flipper di Waluigi | Rapa   | 2026-11-13 | 1         | 15    |
+| nonna_kart | Flipper di Waluigi | Rapa   | 2026-11-13 | 2         | 12    |
+| fulmine_08 | Flipper di Waluigi | Rapa   | 2026-11-13 | 3         | 10    |
+| tubo_verde | Flipper di Waluigi | Rapa   | 2026-11-13 | 4         | 9     |
+| zeta.kart  | Sprint a Sidney    | Elica  | 2026-11-20 | 1         | 15    |
+| tubo_verde | Sprint a Sidney    | Elica  | 2026-11-20 | 2         | 12    |
+| la_peach   | Sprint a Sidney    | Elica  | 2026-11-20 | 3         | 10    |
+| nonna_kart | Sprint a Sidney    | Elica  | 2026-11-20 | 4         | 9     |
+
+## Richieste
+
+1. **Lo schema di partenza.** Traduci il diagramma così com'è in uno schema relazionale, con chiavi primarie e chiavi esterne. Il comitato vuole sapere quanti piloti hanno Toad tra i personaggi preferiti: indica quale relazione non è in prima forma normale e spiega perché la domanda è difficile.
+2. **Le dipendenze.** Per ogni relazione del tuo schema, scrivi con la freccia le dipendenze che ricavi dalle regole del torneo. Per ognuna indica se il determinante è tutta la chiave, una parte della chiave o una colonna fuori dalla chiave, e scrivi in quale forma normale è la relazione.
+3. **Gli eventi del torneo.** Costruisci una tabella con le colonne «Evento», «Che cosa succede nel database», «Anomalia», «Dipendenza che la causa» e «Forma normale che la vieta», e riempila con gli eventi qui sotto. Non tutti causano un'anomalia: per quelli che non la causano, scrivi perché.
+   - La prof.ssa Conti lascia il coordinamento della 4B al prof. Marchi.
+   - La gara di Sprint a Sidney era stata segnata con la data sbagliata: si è corsa il 2026-11-21.
+   - Il calendario fissa al 2026-12-04 la Gola Fungo, del Trofeo Elica, che nessuno ha ancora corso.
+   - Si iscrive al torneo la 5A, coordinata dalla prof.ssa Bassi, che non ha ancora presentato un pilota.
+   - nonna_kart, l'unico pilota della 5C, si ritira, e il comitato cancella la sua riga e i suoi risultati.
+   - Nella gara di Sprint a Sidney l'arbitro corregge l'ordine d'arrivo: tubo_verde è primo e zeta.kart secondo.
+   - zeta.kart cambia personaggio preferito: da Bowser a Wario.
+4. **I punti.** Una delle dipendenze della relazione dei risultati non parte da nessuna colonna della chiave. Proponi due modi diversi di correggerla, uno che aggiunge una relazione e uno che toglie una colonna, e scegline uno motivando la scelta.
+5. **Il diagramma corretto.** Ridisegna il diagramma E/R con identificatori e cardinalità, in modo che ogni attributo descriva l'entità o l'associazione a cui appartiene.
+6. **Lo schema in terza forma normale.** Traduci il diagramma corretto, con chiavi primarie e chiavi esterne. Riprendi poi gli eventi della richiesta 3 che causavano un'anomalia: per ognuno, scrivi quante righe cambiano nel tuo schema e se si perde qualcosa.
+
+## Obiettivi facoltativi
+
+Il comitato vuole due cose in più. Per ciascuna, separatamente, indica come cambiano il diagramma e lo schema:
+
+- una classifica delle classi, in cui ogni classe ha la somma dei punti dei suoi piloti;
+- dall'anno prossimo un circuito si potrà correre più di una volta, in giorni diversi.
