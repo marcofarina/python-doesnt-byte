@@ -1,0 +1,87 @@
+---
+title: Il registro dei ninja della Foglia
+sidebar_label: Il registro dei ninja
+sidebar_position: 1
+description: Un diagramma E/R con un’entità sola, che tradotto dà una tabella fuori dalla prima forma normale. Si cercano le anomalie, si legano alle dipendenze che le causano e si arriva a uno schema in terza forma normale.
+exercise_kind: esercizio
+assigned_in: archivista/le-forme-normali
+theory:
+  [
+    archivista/le-anomalie,
+    archivista/le-dipendenze-funzionali,
+    archivista/le-forme-normali,
+  ]
+difficulty: facile
+time: '45 min'
+hide_chapter_kicker: true
+---
+
+:::exercise
+
+- Riconoscere in un diagramma E/R gli attributi che, tradotti in tabella, portano fuori dalla prima, dalla seconda o dalla terza forma normale
+- Collegare ogni anomalia alla dipendenza che la causa e alla forma normale che la vieta
+- Correggere il diagramma e tradurlo in uno schema in terza forma normale
+
+:::
+
+Siamo all'inizio della seconda parte di Naruto: l'Hokage del Villaggio della Foglia è Tsunade, il Kazekage del Villaggio della Sabbia è Gaara. L'ufficio delle missioni della Foglia tiene un registro dei ninja a cui può affidare una missione, compresi gli alleati della Sabbia. Un genin dell'ufficio ha progettato il registro con questo diagramma, un'entità sola:
+
+<DiagrammaER
+  titolo="Il diagramma del registro dei ninja"
+  descrizione="Una sola entità, ninja, con sei attributi: nome, che è l'identificatore, rango, villaggio, kage, jutsu e tipi_jutsu. Non ci sono associazioni."
+  entita={[
+    {
+      id: 'ninja',
+      col: 0,
+      riga: 0,
+      attributi: [
+        { nome: 'nome', identificatore: true, lato: 'sopra' },
+        { nome: 'rango', lato: 'sopra' },
+        { nome: 'villaggio', lato: 'sopra' },
+        { nome: 'kage', lato: 'sotto' },
+        { nome: 'jutsu', lato: 'sotto' },
+        { nome: 'tipi_jutsu', lato: 'sotto' },
+      ],
+    },
+  ]}
+  cella={[420, 220]}
+/>
+
+Il rango è il grado del ninja: genin, chunin o jonin. Il kage è il capo del villaggio del ninja. Il jutsu è una tecnica, e ogni jutsu è di un tipo: ninjutsu, genjutsu o taijutsu. Il tipo dipende dal jutsu, non da chi lo usa: il Kage Bunshin è un ninjutsu per chiunque lo conosca. Un ninja appartiene a un solo villaggio, e un villaggio ha un solo kage alla volta.
+
+Tradotto in tabella, il diagramma dà il registro di oggi:
+
+| nome           | rango  | villaggio | kage    | jutsu                     | tipi_jutsu         |
+| -------------- | ------ | --------- | ------- | ------------------------- | ------------------ |
+| Naruto Uzumaki | genin  | Foglia    | Tsunade | Rasengan, Kage Bunshin    | ninjutsu, ninjutsu |
+| Kakashi Hatake | jonin  | Foglia    | Tsunade | Chidori, Kage Bunshin     | ninjutsu, genjutsu |
+| Rock Lee       | chunin | Foglia    | Tsunade | Konoha Senpu, Omote Renge | taijutsu, taijutsu |
+| Kurenai Yuhi   | jonin  | Foglia    | Tsunade | Magen: Jubaku Satsu       | genjutsu           |
+| Temari         | jonin  | Sabbia    | Gaara   | Kamaitachi                | ninjutsu           |
+
+Il tipo di un jutsu è nella cella `tipi_jutsu`, nella stessa posizione del jutsu nella cella `jutsu`: il Chidori di Kakashi è un ninjutsu, il suo Kage Bunshin è scritto come genjutsu.
+
+## Richieste
+
+1. **Le celle con più valori.** Scrivi lo schema del registro e sottolinea la chiave. L'ufficio vuole sapere quali ninja conoscono il Kage Bunshin: spiega perché per rispondere bisogna scomporre una cella, e quale forma normale il registro non rispetta.
+2. **Una riga per ogni jutsu.** Riscrivi il registro in prima forma normale, con una riga per ogni ninja e ogni jutsu. Scrivi quante righe ottieni e qual è la nuova chiave.
+3. **Le frecce.** Scrivi con la freccia le dipendenze del registro in prima forma normale. Per ognuna indica se il determinante è tutta la chiave, una parte della chiave o una colonna fuori dalla chiave. Scrivi poi quale colonna dipende da tutta la chiave.
+4. **La tabella delle anomalie.** Copia la tabella qui sotto e completala, pensando al registro in prima forma normale della richiesta 2. Nella seconda colonna scrivi quante righe vanno toccate e che cosa va storto; nella terza il tipo di anomalia, cioè di aggiornamento, di inserimento o di cancellazione.
+
+   | Evento | Che cosa succede nel registro | Anomalia | Dipendenza che la causa | Forma normale che la vieta |
+   | --- | --- | --- | --- | --- |
+   | Il Kage Bunshin è un ninjutsu nelle righe di Naruto e un genjutsu in quella di Kakashi | | | | |
+   | Kakashi diventa il Sesto Hokage | | | | |
+   | Esce dall'Accademia un genin della Foglia che non conosce ancora nessun jutsu | | | | |
+   | Kurenai lascia il servizio, e l'ufficio cancella le sue righe | | | | |
+   | Temari si trasferisce al Villaggio della Foglia | | | | |
+
+5. **Il diagramma corretto.** Ridisegna il diagramma E/R del registro con identificatori e cardinalità, in modo che ogni attributo descriva l'entità o l'associazione a cui appartiene. Ti servono tre entità.
+6. **Lo schema in terza forma normale.** Traduci il diagramma corretto in uno schema relazionale. Sottolinea le chiavi primarie e indica le chiavi esterne con la chiave a cui si riferisce ciascuna. Riprendi poi i cinque eventi della richiesta 4: per ognuno, scrivi quante righe cambiano nel tuo schema e se si perde qualcosa.
+
+## Obiettivi facoltativi
+
+L'ufficio cambia due regole. Per ciascuna, separatamente, indica come cambiano il diagramma e lo schema:
+
+- il kage di un villaggio è anche lui un ninja del registro, e il registro deve collegare ogni villaggio al ninja che lo guida;
+- l'ufficio vuole conservare tutti i kage che ogni villaggio ha avuto, con il giorno in cui ognuno ha cominciato, come Tsunade e poi Kakashi per la Foglia.

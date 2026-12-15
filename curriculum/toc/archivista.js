@@ -41,6 +41,18 @@ module.exports = [
       'tradurre-in-tabelle',
       'le-chiavi-esterne',
       'il-valore-null',
+      'colonne-che-ammettono-null',
+    ],
+  },
+  {
+    type: 'category',
+    label: '4 · Normalizzare',
+    customProps: { capitolo: 4 },
+    items: [
+      'le-anomalie',
+      'le-dipendenze-funzionali',
+      'le-forme-normali',
+      'normalizzare-uno-schema',
     ],
   },
 ];

@@ -1,0 +1,114 @@
+---
+title: L’app del fantacalcio di classe
+sidebar_label: Il fantacalcio di classe
+sidebar_position: 3
+description: Il diagramma E/R di un’app di fantacalcio, con un’associazione che dovrebbe ripetersi e attributi nei posti sbagliati. Le righe di prova si inventano, le dipendenze si ricavano dalle regole e non dai dati, e alla fine lo schema è in terza forma normale.
+exercise_kind: esercizio
+assigned_in: archivista/le-forme-normali
+theory:
+  [
+    archivista/associazioni-molti-a-molti,
+    archivista/le-anomalie,
+    archivista/le-dipendenze-funzionali,
+    archivista/le-forme-normali,
+  ]
+difficulty: difficile
+time: '90 min'
+hide_chapter_kicker: true
+---
+
+:::exercise
+
+- Ricavare le dipendenze di uno schema dalle regole del dominio, e smentire con un controesempio quelle che i dati sembrano mostrare
+- Costruire righe di prova che mettano in luce ogni ripetizione e ogni anomalia di uno schema
+- Correggere un diagramma E/R con problemi di più tipi e tradurlo in uno schema in terza forma normale
+
+:::
+
+Due studenti di quarta stanno scrivendo FantaClasse, un'app per le leghe di fantacalcio della scuola. Le regole che l'app deve rispettare sono queste:
+
+- l'app gestisce più leghe, una per ogni classe che la usa; ogni lega ha un nome e una quota d'iscrizione, uguale per tutte le fantasquadre della lega;
+- ogni fantasquadra ha un nome, diverso da quello di tutte le altre fantasquadre dell'app, un allenatore, che è uno studente, e appartiene a una lega;
+- i calciatori sono quelli della Serie A, con il codice che hanno nel listone; di ogni calciatore interessano il nome, la squadra in cui gioca oggi, lo stadio in cui quella squadra gioca in casa e la quotazione, che il listone aggiorna ogni settimana;
+- l'app usa la modalità Mantra, in cui un calciatore può avere più ruoli: un difensore centrale che gioca anche da mediano ha i ruoli `Dc` e `M`;
+- all'asta di inizio stagione ogni fantasquadra compra la sua rosa, e di ogni acquisto si registra il prezzo pagato; in una lega un calciatore può stare in una rosa sola, ma due leghe diverse possono comprarlo tutte e due, a prezzi diversi; la rosa resta la stessa per tutta la stagione;
+- a ogni giornata di Serie A, numerata da 1 a 38 e con una data di inizio, ogni fantasquadra schiera alcuni calciatori della sua rosa, come titolari o in panchina;
+- dopo la giornata ogni calciatore che ha giocato riceve un voto dal quotidiano sportivo scelto dall'app, lo stesso in tutte le leghe.
+
+Il loro diagramma è questo:
+
+<DiagrammaER
+  titolo="Il diagramma di FantaClasse"
+  descrizione="L'entità fantasquadra ha gli attributi nome, che è l'identificatore, allenatore, lega e quota_lega. L'entità calciatore ha gli attributi codice, che è l'identificatore, nome, ruoli, squadra_reale, stadio e quotazione. Due associazioni collegano fantasquadra e calciatore: acquista, con l'attributo prezzo_acquisto, e schiera, con gli attributi giornata, data_giornata, titolare e voto. Tutte le partecipazioni hanno cardinalità (0,N)."
+  entita={[
+    {
+      id: 'fantasquadra',
+      col: 0,
+      riga: 1,
+      attributi: [
+        { nome: 'nome', identificatore: true, lato: 'sinistra' },
+        { nome: 'allenatore', lato: 'sinistra' },
+        { nome: 'lega', lato: 'sinistra' },
+        { nome: 'quota_lega', lato: 'sinistra' },
+      ],
+    },
+    {
+      id: 'calciatore',
+      col: 2,
+      riga: 1,
+      attributi: [
+        { nome: 'codice', identificatore: true, lato: 'destra' },
+        { nome: 'nome', lato: 'destra' },
+        { nome: 'ruoli', lato: 'destra' },
+        { nome: 'squadra_reale', lato: 'destra' },
+        { nome: 'stadio', lato: 'destra' },
+        { nome: 'quotazione', lato: 'destra' },
+      ],
+    },
+  ]}
+  associazioni={[
+    {
+      id: 'acquista',
+      col: 1,
+      riga: 0,
+      tra: [
+        { entita: 'fantasquadra', card: '(0,N)' },
+        { entita: 'calciatore', card: '(0,N)' },
+      ],
+      attributi: ['prezzo_acquisto'],
+      latoAttributi: 'sopra',
+    },
+    {
+      id: 'schiera',
+      col: 1,
+      riga: 2,
+      tra: [
+        { entita: 'fantasquadra', card: '(0,N)' },
+        { entita: 'calciatore', card: '(0,N)' },
+      ],
+      attributi: ['giornata', 'data_giornata', 'titolare', 'voto'],
+      latoAttributi: 'sotto',
+    },
+  ]}
+  cella={[260, 170]}
+/>
+
+## Richieste
+
+1. **Lo schema di partenza.** Traduci il diagramma così com'è in uno schema relazionale, con chiavi primarie e chiavi esterne. Spiega poi perché, con questo diagramma, l'app non riesce a registrare che la stessa fantasquadra ha schierato lo stesso calciatore in due giornate, e quale chiave serve alla relazione delle formazioni perché ci riesca. Da qui in poi usa quella chiave.
+2. **Le righe di prova.** Inventa alcune righe per ogni relazione del tuo schema: almeno due leghe, tre fantasquadre, quattro calciatori e due giornate. Scegli le righe in modo che ogni valore ripetuto che trovi nello schema compaia almeno due volte.
+3. **Le dipendenze.** Per ogni relazione scrivi con la freccia le dipendenze che ricavi dalle regole di FantaClasse. Per ognuna indica se il determinante è tutta la chiave, una parte della chiave o una colonna fuori dalla chiave, e scrivi in quale forma normale è la relazione.
+4. **Tre affermazioni.** Uno dei due studenti propone tre dipendenze. Per ciascuna, decidi se vale: se non vale, scrivi un controesempio di due righe; se vale, scrivi la regola che la rende vera.
+   - `calciatore → prezzo_acquisto`, perché nella lega della sua classe nessun calciatore ha due prezzi diversi.
+   - `stadio → squadra_reale`, perché ogni squadra ha il suo stadio.
+   - `(calciatore, giornata) → voto`, anche se le formazioni sono di fantasquadre diverse.
+5. **La tabella delle anomalie.** Costruisci una tabella con le colonne «Evento», «Che cosa succede nel database», «Anomalia», «Dipendenza che la causa» e «Forma normale che la vieta». Gli eventi li scegli tu, a partire dalle tue righe di prova: ci devono essere almeno un'anomalia di aggiornamento, una di inserimento e una di cancellazione, e ogni dipendenza che hai trovato fuori posto nella richiesta 3 deve comparire in almeno una riga.
+6. **Il diagramma corretto.** Ridisegna il diagramma E/R con identificatori e cardinalità. Accanto, scrivi i vincoli delle regole che il diagramma non riesce a esprimere.
+7. **Lo schema in terza forma normale.** Traduci il diagramma corretto, con chiavi primarie e chiavi esterne. Per ogni riga della tua tabella delle anomalie, scrivi che cosa succede nel nuovo schema.
+
+## Obiettivi facoltativi
+
+FantaClasse cambia due regole. Per ciascuna, separatamente, indica come cambiano il diagramma e lo schema:
+
+- a gennaio si apre il mercato di riparazione: una fantasquadra può cedere un calciatore e comprarne un altro, e l'app deve ricordare chi era in rosa in ogni giornata;
+- l'app mostra il fantavoto, cioè il voto più i bonus e meno i malus della giornata (gol, assist, ammonizioni); decidi se il fantavoto merita una colonna, e quali dati servono per calcolarlo.

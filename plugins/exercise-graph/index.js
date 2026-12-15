@@ -131,6 +131,7 @@ module.exports = function exerciseGraphPlugin(context) {
       );
 
       // ── Esercizi (solo `apprendista`, marcati da `assigned_in`) ───────────
+      const position = new Map(); // docId → sidebar_position dell'esercizio
       for (const doc of docsByVolume.apprendista) {
         const { filePath, docId, frontMatter, title } = doc;
         if (typeof frontMatter.assigned_in === 'undefined') continue; // non è un esercizio
@@ -196,6 +197,23 @@ module.exports = function exerciseGraphPlugin(context) {
           kind: record.kind,
           difficulty: record.difficulty,
           time: record.time,
+        });
+        position.set(
+          docId,
+          typeof frontMatter.sidebar_position === 'number'
+            ? frontMatter.sidebar_position
+            : Infinity,
+        );
+      }
+
+      // Sulla lezione gli esercizi seguono `sidebar_position`, come nella
+      // sidebar; senza posizione vanno in fondo. A parità di posizione resta
+      // l'ordine di lettura dei file, alfabetico (il sort è stabile).
+      for (const list of Object.values(byLesson)) {
+        list.sort((a, b) => {
+          const pa = position.get(a.docId);
+          const pb = position.get(b.docId);
+          return pa === pb ? 0 : pa < pb ? -1 : 1;
         });
       }
 
