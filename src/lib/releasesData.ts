@@ -64,9 +64,23 @@ export const CATEGORY_META: Record<
 
 export const RELEASES: Release[] = [
   {
+    v: '0.27.0',
+    date: '15 dicembre 2026',
+    latest: true,
+    notes: {
+      content: [
+        'Manuale dell’Archivista, capitolo 4 «Normalizzare»: le lezioni «Le anomalie», «Le dipendenze funzionali», «Prima, seconda e terza forma normale» e «Normalizzare uno schema esistente». Si parte dalla pagella di fine anno e dal ricettario di Piton e si arriva a uno schema in terza forma normale, verificando ogni decomposizione con le query.',
+        'Manuale dell’Archivista, capitolo 3: la lezione sul valore NULL è divisa in due. «Il valore che non c’è: NULL» spiega i confronti, IS NULL e la logica a tre valori; la nuova «Le colonne che ammettono NULL» spiega NOT NULL, la chiave esterna vuota e i diversi significati dello stesso NULL.',
+        'Biblioteca dell’Apprendista: tre esercizi assegnati da «Prima, seconda e terza forma normale», a difficoltà crescente. Il registro dei ninja della Foglia, il torneo di Mario Kart della scuola e l’app del fantacalcio di classe: tre diagrammi E/R sbagliati da tradurre, analizzare e portare in terza forma normale.',
+      ],
+      fixed: [
+        'Esercizi assegnati: in fondo a una lezione compaiono nello stesso ordine della barra laterale, dal più facile al più difficile, e non più in ordine alfabetico.',
+      ],
+    },
+  },
+  {
     v: '0.26.0',
     date: '1 dicembre 2026',
-    latest: true,
     notes: {
       new: [
         'Barra in alto: l’icona dello zaino porta alla pagina Zaino. Quando lo zaino ha un problema, per esempio manca la rete, il pallino rosso compare su questa icona e non più su quella del quaderno.',

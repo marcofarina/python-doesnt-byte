@@ -1,0 +1,221 @@
+---
+title: Le colonne che ammettono NULL
+sidebar_label: Le colonne che ammettono NULL
+sidebar_position: 16
+description: Chi progetta uno schema decide, colonna per colonna, se una cella può restare vuota. Il minimo della cardinalità lo stabilisce, la chiave primaria non lo ammette mai, e quando lo stesso NULL può voler dire cose diverse serve un’altra colonna. Lo vediamo con uno studente registrato prima dello smistamento.
+database: archivista/patronus
+---
+
+# Le colonne che ammettono NULL
+
+<Epigraph author="Omero, Odissea, IX, 366">
+
+Nessuno è il mio nome.
+
+</Epigraph>
+
+Nella lezione "[Le cardinalità](./le-cardinalita.mdx)" il DBMS ha rifiutato Ginny Weasley, registrata in estate prima dello smistamento, perché la colonna `casa` non poteva restare vuota. Eppure a volte la cella vuota è il dato giusto. Finché il Cappello Parlante non lo smista, uno studente una casa non ce l'ha. Chi progetta lo schema deve decidere, colonna per colonna, se una cella può restare vuota, e che cosa vuol dire quando lo è.
+
+:::prereq
+
+- `NULL`, il terzo esito dei confronti e `IS NULL` ([lezione precedente](./il-valore-null.mdx))
+- Il minimo della cardinalità, che nella traduzione decide se una colonna può restare vuota (lezione "[Tradurre entità e associazioni in tabelle](./tradurre-in-tabelle.mdx)")
+- Riga orfana e chiave esterna lasciata vuota (lezione "[Le chiavi esterne e l'integrità referenziale](./le-chiavi-esterne.mdx)")
+
+:::
+
+:::learn
+
+- Decidere se una colonna ammette `NULL`, partendo dal minimo della cardinalità
+- Spiegare perché una chiave esterna vuota non rende orfana la riga, e perché la chiave primaria non ammette `NULL`
+- Riconoscere quando lo stesso `NULL` ha più significati, e aggiungere la colonna che li distingue
+
+:::
+
+## Euan prima dello smistamento
+
+I blocchi di questa pagina usano la tabella `studente` con i Patronus dell'Esercito di Silente. Nello schema la chiave primaria è sottolineata e la chiave esterna è sottolineata con un tratteggio:
+
+<Schema def="studente([nome], {casa}, anno, patronus)" />
+
+- `studente.casa` si riferisce a `casa.nome`.
+
+Euan Abercrombie è un ragazzino del primo anno che il Cappello Parlante assegna a Grifondoro all'inizio del quinto libro. Immaginiamo che la segreteria di Hogwarts lo registri in estate, come voleva fare con Ginny, quando ancora nessuno conosce la sua casa. Il blocco qui sotto contiene due istruzioni. La prima si legge: inserisci nella tabella `studente`, nelle colonne `nome` e `anno`, i valori `Euan Abercrombie` e 1. La seconda mostra tutta la tabella. Prima di eseguire il blocco, prova a prevedere se il DBMS accetta Euan.
+
+```sql live dataset=archivista/patronus title="Euan Abercrombie prima dello smistamento"
+INSERT INTO studente (nome, anno) VALUES ('Euan Abercrombie', 1);
+SELECT * FROM studente;
+```
+
+<Spoiler block>
+
+Il DBMS accetta la riga, e sotto il blocco il runner scrive "1 riga modificata": per il runner ogni riga scritta, anche se nuova, è una riga modificata. La tabella ha ora 11 righe: nell'ultima Euan ha la casa e il Patronus `NULL`. Nel pannello "Database" della colonna di destra la riga nuova è evidenziata.
+
+</Spoiler>
+
+I dati di Euan e di Ginny sono uguali: un nome, un anno, nessuna casa. Cambia lo schema. La tabella di Ginny traduceva un modello in cui ogni studente ha esattamente una casa, `(1,1)`, e la sua colonna `casa` aveva un vincolo che vieta le celle vuote. Il messaggio di errore di Ginny, `NOT NULL constraint failed: studente.casa`, ne dice il nome: `NOT NULL`, "non nullo". La tabella di questa pagina traduce un modello in cui uno studente può non avere ancora una casa, `(0,1)`, e la sua colonna `casa` non ha quel vincolo.
+
+Quale dei due modelli sia giusto lo decide il dominio, non il DBMS: se la segreteria registra gli studenti in estate, prima dello smistamento, serve il secondo.
+
+:::definition[Colonne che ammettono NULL]
+
+Una colonna **ammette `NULL`** se una riga può lasciarla vuota.
+
+Una colonna con il vincolo **`NOT NULL`** non ammette `NULL`: il DBMS rifiuta ogni riga che la lascerebbe vuota.
+
+:::
+
+Il modello dice quali colonne ammettono `NULL`. Con il minimo 1, come la casa di Ginny, la colonna non lo ammette. Con il minimo 0, come la casa di Euan, o con un attributo opzionale `(0,1)`, come il Patronus, lo ammette. Il vincolo `NOT NULL` ferma soltanto `NULL`: il testo vuoto, che nella lezione precedente faceva entrare Neville nel filtro, è un valore e lo supera.
+
+## Una chiave esterna vuota
+
+La colonna `casa` di Euan è una chiave esterna vuota. Una riga è orfana quando la sua chiave esterna contiene un valore che non compare fra le chiavi della tabella a cui si riferisce. La cella di Euan non contiene nessun valore, quindi non indica una casa che non esiste: non indica nessuna casa, e la riga non è orfana. Il DBMS controlla la chiave esterna solo nelle righe in cui la cella ha un valore.
+
+Prova a modificare l'inserimento di Euan. Aggiungi la colonna `casa` all'elenco delle colonne e il valore `'Grifondoro'` all'elenco dei valori, poi riesegui il blocco: il DBMS accetta la riga. Con `'Durmstrang'` al posto di `'Grifondoro'` la rifiuta con `FOREIGN KEY constraint failed`, perché nella tabella `casa` Durmstrang non c'è.
+
+## La chiave primaria non resta mai vuota
+
+Il nome di Euan, invece, deve esserci. La chiave primaria serve a distinguere ogni riga dalle altre. Due righe con il nome `NULL` sarebbero due studenti senza nome, e il DBMS non saprebbe dire se sono lo stesso studente o due studenti diversi, perché `NULL = NULL` è sconosciuto. Per questo nel modello relazionale nessuna colonna della chiave primaria ammette `NULL`, in nessuna riga.
+
+:::note[SQLite e le chiavi senza nome]
+
+SQLite non fa rispettare questa regola da sola. Togli il nome dall'inserimento di Euan, sia dall'elenco delle colonne sia da quello dei valori, e riesegui il blocco: SQLite accetta uno studente senza nome. È un difetto delle prime versioni di SQLite, rimasto per non rompere i programmi che si affidavano a quel comportamento. Nel capitolo 5, quando costruiremo le tabelle, daremo il vincolo `NOT NULL` a ogni colonna della chiave primaria.
+
+:::
+
+## Un NULL, tre significati
+
+Dopo l'inserimento di Euan la tabella ha quattro celle vuote: la casa e il Patronus di Euan, il Patronus di Neville e quello di Draco. Tre di queste vogliono dire tre cose diverse:
+
+| Riga | Cella vuota | Che cosa vuol dire |
+| --- | --- | --- |
+| Neville | `patronus` | Neville forse ha un Patronus, ma non sappiamo quale |
+| Draco | `patronus` | Draco non ha un Patronus |
+| Euan | `casa` | la casa di Euan non è ancora decisa |
+
+Il DBMS scrive `NULL` in tutte e tre le celle, e `IS NULL` le trova tutte e tre senza distinguerle. Immaginiamo che il professore di Difesa contro le Arti Oscure chieda quali studenti non sanno evocare un Patronus. Il filtro `WHERE patronus IS NULL` restituisce Neville, Draco ed Euan, e la tabella non sa dire che Draco un Patronus non ce l'ha, mentre quello di Neville forse c'è e non lo conosciamo.
+
+La prima idea è scrivere un valore inventato nella cella di Draco, per esempio `nessuno`. Il blocco qui sotto contiene due istruzioni. La prima si legge: aggiorna la tabella `studente` mettendo `nessuno` nel Patronus di Draco Malfoy. La seconda cerca gli studenti con il Patronus vuoto. Draco comparirà nella risposta? Prova a prevederlo, poi esegui il blocco.
+
+```sql live dataset=archivista/patronus title="Un Patronus di nome nessuno"
+UPDATE studente SET patronus = 'nessuno' WHERE nome = 'Draco Malfoy';
+SELECT nome, patronus FROM studente WHERE patronus IS NULL;
+```
+
+<Spoiler block>
+
+Draco non compare: la risposta contiene solo Neville. Per il DBMS `nessuno` è un valore come `cervo` o `lontra`, e la cella di Draco non è più vuota.
+
+</Spoiler>
+
+Il filtro non dà nessun errore: perde Draco in silenzio. È la stessa scorciatoia dell'assegnazione da zero punti con cui Lupin entrava nel registro del capitolo 1: ogni programma che legge la colonna dovrebbe sapere che `nessuno` non è un animale, e chi lo dimentica ottiene un risultato sbagliato.
+
+La soluzione è una colonna in più, che dice che cosa significa il Patronus di ogni riga. Per esempio una colonna `stato_patronus`, che vale `noto`, `assente` o `sconosciuto`:
+
+| nome | patronus | stato_patronus |
+| --- | --- | --- |
+| Harry Potter | cervo | noto |
+| Neville Longbottom | `NULL` | sconosciuto |
+| Draco Malfoy | `NULL` | assente |
+| Euan Abercrombie | `NULL` | sconosciuto |
+
+Con questa colonna la domanda del professore diventa il filtro `WHERE stato_patronus = 'assente'`, che restituisce soltanto Draco. La colonna `stato_patronus` non resta mai vuota, e la colonna `patronus` resta vuota solo quando lo stato non è `noto`. Questa seconda regola, per ora, la deve rispettare chi scrive i dati: il DBMS non sa che le due colonne sono legate.
+
+Per la casa di Euan la colonna in più non serve. In quella colonna il vuoto ha un solo significato: lo studente non è ancora stato smistato. Il Cappello Parlante smista tutti, e uno studente non può restare senza casa per sempre.
+
+L'epigrafe di questa lezione racconta lo stesso equivoco al contrario. Per Polifemo, nell'*Odissea*, "Nessuno" è il nome di Ulisse, e quando grida che Nessuno lo uccide, gli altri Ciclopi capiscono che nessuno gli fa del male: i Ciclopi prendono un nome per un'assenza, la tabella prende un'assenza per un nome.
+
+## Due domande per ogni colonna
+
+Progettando uno schema, a ogni colonna si fanno due domande.
+
+1. **Può restare vuota?** Mai, se fa parte della chiave primaria. Sì, se traduce un attributo opzionale o una chiave esterna con il minimo 0. No, in tutti gli altri casi: la colonna riceve il vincolo `NOT NULL`.
+2. **Se resta vuota, che cosa vuol dire?** Se la risposta è una sola, basta `NULL`. Se le risposte possibili sono più d'una e il dominio ha bisogno di distinguerle, serve un'altra colonna.
+
+:::nutshell
+
+- Una colonna ammette `NULL` se una riga può lasciarla vuota. Con il vincolo `NOT NULL` il DBMS rifiuta le righe che la lascerebbero vuota.
+- Il minimo della cardinalità decide: minimo 1, la colonna non ammette `NULL`; minimo 0 o attributo opzionale `(0,1)`, lo ammette.
+- Una chiave esterna vuota non rende orfana la riga: il DBMS controlla la chiave esterna solo dove la cella ha un valore.
+- Nessuna colonna della chiave primaria ammette `NULL`. SQLite lo fa rispettare solo con il vincolo `NOT NULL` esplicito.
+- Lo stesso `NULL` può voler dire "non lo sappiamo", "non esiste" o "non ancora". Se il dominio deve distinguerli, serve un'altra colonna, non un valore inventato.
+
+:::
+
+<QuizDeck>
+
+<Quiz>
+  <QuizQuestion>
+    Nello schema completo di Hogwarts lo studente è identificato da una matricola. Il modello dice che ogni assegnazione di punti riguarda esattamente uno studente, `(1,1)`, che ogni casa ha esattamente un direttore, `(1,1)`, e che il Patronus è un attributo opzionale, `(0,1)`. Quale di queste colonne può restare vuota?
+  </QuizQuestion>
+
+  <QuizOption>
+    `studente.matricola`
+    <QuizFeedback>
+      La matricola è la chiave primaria di `studente`, e nessun attributo della chiave primaria ammette `NULL`.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    `assegnazione.studente`
+    <QuizFeedback>
+      Accanto ad `assegnazione`, nell'associazione `riceve`, c'è `(1,1)`: ogni assegnazione ha uno studente, e la colonna non ammette `NULL`.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption correct>
+    `studente.patronus`
+    <QuizFeedback>
+      Esatto. Il Patronus è un attributo opzionale, `(0,1)`: la colonna ammette `NULL`.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    `casa.direttore`
+    <QuizFeedback>
+      Accanto a `casa`, nell'associazione `dirige`, c'è `(1,1)`: ogni casa ha il suo direttore, e la colonna non ammette `NULL`.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+<Quiz>
+  <QuizQuestion>
+    Nella biblioteca di Hogwarts la colonna `rientro` di un prestito resta vuota finché la copia non torna. Immaginiamo che il bibliotecario registri sempre la data quando una copia rientra. Serve una colonna in più che spieghi il vuoto?
+  </QuizQuestion>
+
+  <QuizOption correct>
+    No: in quella colonna il vuoto vuol dire sempre "la copia non è ancora tornata".
+    <QuizFeedback>
+      Esatto. Un vuoto con un solo significato non ha bisogno di spiegazioni, come la casa di Euan prima dello smistamento.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Sì: `NULL` vuol dire sempre "non lo sappiamo".
+    <QuizFeedback>
+      `NULL` non ha un significato fisso: lo decide il dominio, colonna per colonna. Qui il bibliotecario sa benissimo che la copia è ancora fuori.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    No: basta scrivere il testo vuoto `''` al posto di `NULL`.
+    <QuizFeedback>
+      Il testo vuoto è un valore, e una data di rientro `''` sarebbe un valore inventato: ogni programma dovrebbe sapere che non è una data.
+    </QuizFeedback>
+  </QuizOption>
+
+  <QuizOption>
+    Sì: una colonna di date non può restare vuota.
+    <QuizFeedback>
+      Una colonna di qualunque tipo può ammettere `NULL`, se il modello lo prevede. La data di rientro è un attributo opzionale.
+    </QuizFeedback>
+  </QuizOption>
+</Quiz>
+
+</QuizDeck>
+
+:::tip[La prossima lezione]
+
+Lo schema di Hogwarts ha ora le sue chiavi, le sue chiavi esterne e celle vuote solo dove il modello le ammette. Il capitolo 4 torna alle anomalie del registro dei punti e cerca un metodo per scoprirle guardando lo schema, prima che compaiano nei dati. Si comincia con "[Le anomalie](./le-anomalie.mdx)".
+
+:::
